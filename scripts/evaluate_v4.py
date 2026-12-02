@@ -3,7 +3,8 @@ import argparse, json, math, os, sys, time
 import numpy as np
 import cv2
 
-sys.path.insert(0, "/home/yi/nav_project")
+ROOT = os.environ.get("NAV_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, ROOT)
 from src.env_wrapper import (
     make_sim, geodesic_dist, yaw_to_quat, quat_to_yaw,
     goal_polar, slot_to_actions, inject_depth_noise, annotate_frame
@@ -13,7 +14,6 @@ from src.vlm_agent import VLMAgent, build_vlm_prompt, parse_vlm_action
 from src.geom_baseline import PureGeometricAgent
 from src.metrics import compute_episode_metrics, aggregate_group_metrics
 
-ROOT = "/home/yi/nav_project"
 OUT_V4 = f"{ROOT}/results/v4_lora"
 GROUPS = ["G0_geom_baseline", "G1_3B_free", "G2_3B_harness", "G3_7B_harness", "G4_3B_harness_lora"]
 

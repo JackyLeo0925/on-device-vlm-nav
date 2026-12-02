@@ -2,7 +2,8 @@
 import os, glob
 from huggingface_hub import snapshot_download, HfApi
 
-TARGET = "/home/yi/nav_project/data/replica_cad"
+ROOT = os.environ.get("NAV_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+TARGET = os.path.join(ROOT, "data", "replica_cad")
 os.makedirs(TARGET, exist_ok=True)
 
 api = HfApi()

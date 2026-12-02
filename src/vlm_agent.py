@@ -1,4 +1,4 @@
-"""Qwen2.5-VL agent wrapper (base or +PEFT LoRA) with unified zero-popup prompts & greedy decoding."""
+"""Qwen2.5-VL agent wrapper (base or +PEFT LoRA) with unified prompts (no oracle arrival cues) & greedy decoding."""
 import re
 import time
 from .harness import SLOT_ANGLES

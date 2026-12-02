@@ -3,12 +3,12 @@ import argparse, json, math, os, sys
 import numpy as np
 import cv2
 
-sys.path.insert(0, "/home/yi/nav_project")
+ROOT = os.environ.get("NAV_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, ROOT)
 from src.env_wrapper import make_sim, geodesic_dist, yaw_to_quat, quat_to_yaw, goal_polar, slot_to_actions
 from src.harness import LocalObstacleMemory, OdomAntiLoop, draw_harness_overlay, MIN_CLEAR
 from src.vlm_agent import VLMAgent, build_vlm_prompt, parse_vlm_action
 
-ROOT = "/home/yi/nav_project"
 OUT_V4 = f"{ROOT}/results/v4_lora"
 MODEL_7B = f"{ROOT}/models/Qwen2.5-VL-7B-Instruct"
 

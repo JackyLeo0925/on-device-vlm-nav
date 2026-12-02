@@ -1,7 +1,7 @@
 """Generate summary_table_v4.csv, noise_stress_table_v4.csv, per_episode_v4.csv, and report_v4.md."""
 import csv, json, os
 
-ROOT = "/home/yi/nav_project"
+ROOT = os.environ.get("NAV_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 OUT_V4 = f"{ROOT}/results/v4_lora"
 GROUPS = ["G0_geom_baseline", "G1_3B_free", "G2_3B_harness", "G3_7B_harness", "G4_3B_harness_lora"]
 NOISE_GROUPS = ["G0_geom_baseline", "G3_7B_harness", "G4_3B_harness_lora"]
@@ -79,7 +79,7 @@ def main():
         f"  - **Val**: `{splits_meta['counts']['val']}` apartments (`30` rollouts, 2 per scene — used strictly for `val_loss` checkpoint selection)",
         f"  - **ReplicaCAD Unseen Test**: `{splits_meta['counts']['unseen_test']}` held-out apartments (`60` fixed episodes, $l_i \\in [3.0\\text{{m}}, 9.0\\text{{m}}]$)",
         "  - **Cross-Domain Test**: `30` fixed episodes across `skokloster-castle.glb` (10), `apartment_1.glb` (15), and `van-gogh-room.glb` (5).",
-        "- **Strict Fairness**: Zero `<1.0m` arrival pop-ups; identical camera (`1.15m` height, `-15°` pitch, `512×512`, `90°` HFOV); unified 6-action space (`0..5` + `6/7` escape when blocked); `max_steps=60`; greedy decoding (`do_sample=False`).\n",
+        "- **Strict Fairness**: No `<1.0m` oracle arrival cues; identical camera (`1.15m` height, `-15°` pitch, `512×512`, `90°` HFOV); unified 6-action space (`0..5` + `6/7` escape when blocked); `max_steps=60`; greedy decoding (`do_sample=False`).\n",
         "## 2. Stage 2 Teacher Trajectory Collection & Rejection Sampling",
         f"- **Train**: Collected `{dstats['train']['rollouts_collected']}` rollouts with `G3 (7B+Harness)` → `{dstats['train']['rollouts_reached_1m']}` reached `<1.0m`, **`{dstats['train']['rollouts_kept_clean']}` clean trajectories kept** (`collisions <= 3`, pass rate `{dstats['train']['pass_rate_pct']}%`), yielding **`{dstats['train']['total_step_samples']}`** step pairs (`action_distribution = {dstats['train']['action_distribution']}`).",
         f"- **Val**: Collected `{dstats['val']['rollouts_collected']}` rollouts → `{dstats['val']['rollouts_reached_1m']}` reached `<1.0m`, **`{dstats['val']['rollouts_kept_clean']}` clean trajectories kept** (`{dstats['val']['pass_rate_pct']}%`), yielding **`{dstats['val']['total_step_samples']}`** step pairs.\n",
@@ -115,9 +115,9 @@ def main():
 
     g2o, g3o, g4o = summ["G2_3B_harness"]["overall"], summ["G3_7B_harness"]["overall"], summ["G4_3B_harness_lora"]["overall"]
     lines += [
-        "\n## 6. Key Findings & Honest Limitations",
-        f"1. **Resolving the 0% Autonomous Stopping Bottleneck Without Pop-Ups**: Distilling terminal `STOP` states from clean 7B trajectories boosts 3B's zero-popup `Autonomous SR` from `{g2o['autonomous_sr_pct']:.1f}%` (`G2_3B_harness`) and `{g3o['autonomous_sr_pct']:.1f}%` (`G3_7B_harness`) to **`{g4o['autonomous_sr_pct']:.1f}%`** (`G4_3B_harness_lora`, `Autonomous SPL = {g4o['autonomous_spl_pct']:.1f}%`), while requiring less than half the VRAM (`{g4o['peak_vram_gb']:.2f} GB` vs `{g3o['peak_vram_gb']:.2f} GB`).",
-        "2. **Remaining Honest Limitations**:",
+        "\n## 6. Key Findings & Limitations",
+        f"1. **Autonomous Stopping Without Oracle Arrival Cues**: Distilling terminal `STOP` states from clean 7B trajectories raises 3B's `Autonomous SR` (without oracle arrival hints) from `{g2o['autonomous_sr_pct']:.1f}%` (`G2_3B_harness`) and `{g3o['autonomous_sr_pct']:.1f}%` (`G3_7B_harness`) to **`{g4o['autonomous_sr_pct']:.1f}%`** (`G4_3B_harness_lora`, `Autonomous SPL = {g4o['autonomous_spl_pct']:.1f}%`), while requiring less than half the VRAM (`{g4o['peak_vram_gb']:.2f} GB` vs `{g3o['peak_vram_gb']:.2f} GB`).",
+        "2. **Limitations**:",
         "   - **PointGoal Euclidean Ambiguity Behind Partition Walls**: When start and goal lie on opposite sides of a thin partition wall (`dist_e < 1.0m` while geodesic distance `> 3.0m`), any agent relying on Euclidean PointGoal distance without topological room memory risks premature stopping across the wall.",
         "   - **Multi-Room Long-Horizon Ceiling**: On complex multi-room detours where no visual landmark indicates the target room, reactive 8-frame obstacle memory cannot replace global topological mapping.",
         "   - **Sim-to-Real Gap**: While tested under Gaussian depth noise (`σ=0.05m`) and 10% pixel dropout, real RGB-D sensors exhibit specular reflections, motion blur, and odometry drift that warrant real-robot validation.\n",

@@ -2,13 +2,14 @@
 import glob, json, math, os, random, sys
 import numpy as np
 
-sys.path.insert(0, "/home/yi/nav_project")
+ROOT = os.environ.get("NAV_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, ROOT)
 from src.env_wrapper import make_sim, geodesic_dist, yaw_to_quat
 
-RCAD_DIR = "/home/yi/nav_project/data/replica_cad"
+RCAD_DIR = os.path.join(ROOT, "data", "replica_cad")
 DS_CFG = os.path.join(RCAD_DIR, "replicaCAD.scene_dataset_config.json")
-SPLIT_DIR = "/home/yi/nav_project/results/v4_lora/splits"
-V3_EPS = "/home/yi/nav_project/data/episodes_30.json"
+SPLIT_DIR = os.path.join(ROOT, "results", "v4_lora", "splits")
+V3_EPS = os.path.join(ROOT, "data", "episodes_30.json")
 
 
 def find_navmesh(scene_stem):

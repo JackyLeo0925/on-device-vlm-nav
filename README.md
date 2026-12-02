@@ -1,13 +1,13 @@
 # On-Device VLM Embodied Navigation: Sensor-Grounded Harness & 7B→3B LoRA Trajectory Distillation
 
-Closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating **Qwen2.5-VL-3B / 7B** under strict zero-leakage scene splits, a unified 6-action space, and zero arrival pop-up shortcuts.
+Closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating **Qwen2.5-VL-3B / 7B** under scene-disjoint splits, a unified 6-action space, and autonomous stopping without oracle arrival cues.
 
 ![Metrics Comparison](assets/figures/metrics_comparison_v4.png)
 
 ## Highlights
-- **Strict Scene-Disjoint Benchmark (90 Fixed Test Episodes)**: Partitioned Meta's public `ReplicaCAD` furnished apartments by scene ID (`seed=42`: `45` Train / `15` Val / `30` Unseen Test = `60` unseen episodes) plus `30` Cross-Domain episodes (`Skokloster Castle`, `Apartment 1`, `Van Gogh Room`).
-- **Resolving the 0% Autonomous Stopping Bottleneck**: Rejection-sampling clean `7B+Harness` teacher rollouts (`146/180` kept, `2271` step pairs) and supervising terminal `<1.0m` `STOP` transitions boosts `3B+Harness+LoRA` (`G4`) zero-popup **Autonomous SR from `5.6%` to `76.7%`** (`Autonomous SPL = 55.8%`).
-- **On-Device Efficiency**: `G4` (`Qwen2.5-VL-3B + Harness + LoRA`) uses **`7.27 GB` VRAM** vs. `15.59 GB` for the `7B` teacher (`53.4%` memory reduction) at `0.157 s/step`.
+- **Scene-Disjoint Benchmark (90 Fixed Test Episodes)**: Partitioned Meta's `ReplicaCAD` furnished apartments by scene ID (`seed=42`: `45` Train / `15` Val / `30` Unseen Test = `60` unseen episodes) plus `30` Cross-Domain episodes (`Skokloster Castle`, `Apartment 1`, `Van Gogh Room`).
+- **Autonomous Stopping via Trajectory Distillation**: Filtering `7B+Harness` teacher rollouts (`146/180` kept, `2271` step pairs) and supervising terminal `<1.0m` `STOP` transitions raises `3B+Harness+LoRA` (`G4`) **Autonomous SR from `5.6%` to `76.7%`** (`Autonomous SPL = 55.8%`) without oracle arrival cues.
+- **On-Device Memory Footprint**: `G4` (`Qwen2.5-VL-3B + Harness + LoRA`) uses **`7.27 GB` VRAM** vs. `15.59 GB` for the `7B` teacher (`53.4%` memory reduction) at `0.157 s/step` (`0.102 s/step` after merging LoRA weights).
 
 ## Architecture Overview
 1. **Physical-Visual Harness (`src/harness.py`)**: Projects `-15°` pitched RGB-D frames (`1.15m` height) into an 8-frame ego-centric obstacle memory, filters `0.36m`-wide corridors along 5 fixed directional slots (`1=L40°, 2=L20°, 3=0°, 4=R20°, 5=R40°`), renders `6/7` (`±60°`) visual escape cues when all forward slots are blocked, and applies self-odometry anti-loop masking plus open-corridor adaptive VLM skipping.
@@ -52,8 +52,8 @@ Closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating **Q
 
 ## Repository Structure
 ```text
-github_release/
-├── assets/figures/          # 5 publication-grade 300-DPI figures
+on-device-vlm-nav/
+├── assets/figures/          # 300-DPI evaluation figures
 ├── configs/                 # v4_config.yaml & scene_splits.json
 ├── results/                 # CSV tables, training log & full report_v4.md
 ├── scripts/                 # End-to-end reproduction scripts (Stages 1-4)
@@ -84,10 +84,10 @@ python scripts/stress_test_noise.py
 python scripts/generate_plots.py
 ```
 
-## Honest Limitations
+## Limitations
 - **Behind-Wall Euclidean Goal Ambiguity**: Under standard PointGoal sensors, thin partition walls can create states where Euclidean distance `<1.0m` while geodesic distance `>3.0m`, occasionally triggering premature stopping without global room-graph memory.
 - **Visual-Only ObjectNav & Sim-to-Real**: Current experiments use PointGoal coordinates with synthetic depth noise; extending to semantic ObjectNav under real RGB-D specular drop-offs and wheel-odometry drift remains future work.
 
-## Deployment & Audit Notes
+## Deployment Notes
 - **Merged LoRA Deployment Latency (`merge_and_unload()`)**: The main benchmark table reports `G4_3B_harness_lora` with dynamic unmerged PEFT adapters (`0.157 s/step`). On a controlled 10-episode benchmark (`rcad_test_000..009`), merging LoRA weights into the 3B backbone via `merge_and_unload()` reduces step latency by **36.4%** from `0.1605 s/step` to **`0.1020 s/step`** (`0.1102 s` per VLM call — **34.2% faster** than the `7B` teacher's `0.155 s/step`), while keeping `Peak VRAM = 7.28 GB` (**53.3% less** than `7B`'s `15.59 GB`), identical `8/10` Autonomous SR, and **`98.18%` (`269/274`)** step-level action agreement.
-- **Why Collisions Decrease Under Depth Noise (`10.07 → 1.10/ep`)**: Verified identical `evaluate_v4.py` collision-counting code path. Because `LocalObstacleMemory` evaluates the *minimum* depth inside each `0.36m` corridor, zero-mean Gaussian noise (`σ=0.05m`) introduces a one-sided conservative bias on the minimum clearance (`~0.10–0.15m` margin inflation), raising Harness intervention (`69.8% → 75.9%`) and breaking deterministic greedy corner-rubbing deadlocks (`≥10`-collision episodes in `G4` dropped from `13/60` to `1/60`, e.g., `rcad_test_030`, `rcad_test_014`, `rcad_test_022`).
+- **Why Collisions Decrease Under Depth Noise (`10.07 → 1.10/ep`)**: Both clean and noisy runs execute the same `evaluate_v4.py` collision-counting code path. Because `LocalObstacleMemory` evaluates the *minimum* depth inside each `0.36m` corridor, zero-mean Gaussian noise (`σ=0.05m`) introduces a one-sided conservative bias on the minimum clearance (`~0.10–0.15m` margin inflation), raising Harness intervention (`69.8% → 75.9%`) and breaking deterministic greedy corner-rubbing deadlocks (`≥10`-collision episodes in `G4` dropped from `13/60` to `1/60`, e.g., `rcad_test_030`, `rcad_test_014`, `rcad_test_022`).

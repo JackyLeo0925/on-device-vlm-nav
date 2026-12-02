@@ -6,14 +6,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, "/home/yi/nav_project")
+ROOT = os.environ.get("NAV_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, ROOT)
 from src.env_wrapper import make_sim
 from plot_helpers_v4 import (
     GROUPS, SHORT, COLORS, plot_metrics_comparison,
     plot_efficiency_pareto, plot_lora_loss_curve, plot_noise_robustness
 )
 
-ROOT = "/home/yi/nav_project"
 OUT_V4 = f"{ROOT}/results/v4_lora"
 FIG_DIR = f"{OUT_V4}/figures"
 
@@ -95,7 +95,7 @@ def plot_qualitative_v4(rcad_eps, cd_eps, res_map, out_png):
         ax_f2.set_title(f"G4 (3B+Harness+LoRA, Ours) Final Frame\nAutoSR={r4['autonomous_success']} | FinalDist={r4['final_geo']:.2f}m",
                         fontsize=8.8, fontweight="bold", color="#1B7837")
 
-    fig.suptitle("Qualitative Top-Down Trajectories & Autonomous Stopping Keyframes (Zero Pop-Ups)",
+    fig.suptitle("Qualitative Top-Down Trajectories & Autonomous Stopping Keyframes (No Oracle Arrival Cues)",
                  fontsize=12, fontweight="bold")
     fig.savefig(out_png, dpi=300, bbox_inches="tight"); plt.close(fig)
 

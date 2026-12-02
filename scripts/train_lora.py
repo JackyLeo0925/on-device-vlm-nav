@@ -6,7 +6,7 @@ from PIL import Image
 from transformers import Qwen2_5_VLForConditionalGeneration, AutoProcessor, get_cosine_schedule_with_warmup
 from peft import LoraConfig, get_peft_model
 
-ROOT = "/home/yi/nav_project"
+ROOT = os.environ.get("NAV_PROJECT_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 MODEL_3B = f"{ROOT}/models/Qwen2.5-VL-3B-Instruct"
 OUT_V4 = f"{ROOT}/results/v4_lora"
 

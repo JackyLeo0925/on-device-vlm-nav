@@ -6,7 +6,7 @@
   - **Val**: `15` apartments (`30` rollouts, 2 per scene — used strictly for `val_loss` checkpoint selection)
   - **ReplicaCAD Unseen Test**: `30` held-out apartments (`60` fixed episodes, $l_i \in [3.0\text{m}, 9.0\text{m}]$)
   - **Cross-Domain Test**: `30` fixed episodes across `skokloster-castle.glb` (10), `apartment_1.glb` (15), and `van-gogh-room.glb` (5).
-- **Strict Fairness**: Zero `<1.0m` arrival pop-ups; identical camera (`1.15m` height, `-15°` pitch, `512×512`, `90°` HFOV); unified 6-action space (`0..5` + `6/7` escape when blocked); `max_steps=60`; greedy decoding (`do_sample=False`).
+- **Strict Fairness**: No `<1.0m` oracle arrival cues; identical camera (`1.15m` height, `-15°` pitch, `512×512`, `90°` HFOV); unified 6-action space (`0..5` + `6/7` escape when blocked); `max_steps=60`; greedy decoding (`do_sample=False`).
 
 ## 2. Stage 2 Teacher Trajectory Collection & Rejection Sampling
 - **Train**: Collected `180` rollouts with `G3 (7B+Harness)` → `159` reached `<1.0m`, **`146` clean trajectories kept** (`collisions <= 3`, pass rate `81.11%`), yielding **`2271`** step pairs (`action_distribution = {'0': 146, '1': 71, '2': 549, '3': 863, '4': 348, '5': 165, '6': 129}`).
@@ -47,16 +47,16 @@
 | Clean Depth | `G4_3B_harness_lora` | 78.3% | 58.4% | 78.3% | 58.4% | 2.41 | 10.07 | 0.0% |
 | Noisy Depth (σ=0.05m + 10% Drop) | `G4_3B_harness_lora` | 78.3% | 52.9% | 78.3% | 53.0% | 1.75 | 1.10 | 0.0% |
 
-## 6. Key Findings & Honest Limitations
-1. **Resolving the 0% Autonomous Stopping Bottleneck Without Pop-Ups**: Distilling terminal `STOP` states from clean 7B trajectories boosts 3B's zero-popup `Autonomous SR` from `5.6%` (`G2_3B_harness`) and `0.0%` (`G3_7B_harness`) to **`76.7%`** (`G4_3B_harness_lora`, `Autonomous SPL = 55.8%`), while requiring less than half the VRAM (`7.27 GB` vs `15.59 GB`).
-2. **Remaining Honest Limitations**:
+## 6. Key Findings & Limitations
+1. **Autonomous Stopping Without Oracle Arrival Cues**: Distilling terminal `STOP` states from clean 7B trajectories raises 3B's `Autonomous SR` (without oracle arrival hints) from `5.6%` (`G2_3B_harness`) and `0.0%` (`G3_7B_harness`) to **`76.7%`** (`G4_3B_harness_lora`, `Autonomous SPL = 55.8%`), while requiring less than half the VRAM (`7.27 GB` vs `15.59 GB`).
+2. **Limitations**:
    - **PointGoal Euclidean Ambiguity Behind Partition Walls**: When start and goal lie on opposite sides of a thin partition wall (`dist_e < 1.0m` while geodesic distance `> 3.0m`), any agent relying on Euclidean PointGoal distance without topological room memory risks premature stopping across the wall.
    - **Multi-Room Long-Horizon Ceiling**: On complex multi-room detours where no visual landmark indicates the target room, reactive 8-frame obstacle memory cannot replace global topological mapping.
    - **Sim-to-Real Gap**: While tested under Gaussian depth noise (`σ=0.05m`) and 10% pixel dropout, real RGB-D sensors exhibit specular reflections, motion blur, and odometry drift that warrant real-robot validation.
 
-## 7. Rigorous Post-Evaluation Audits (Noise Collision Mechanism & Merged-LoRA Deployment Latency)
+## 7. Additional Analysis (Noise Collision Mechanism & Merged-LoRA Deployment Latency)
 
-### 7.1 Depth-Noise Collision Audit (`Coll/ep: 10.07 → 1.10`)
+### 7.1 Depth-Noise Collision Analysis (`Coll/ep: 10.07 → 1.10`)
 - **Code-Path Equivalence Verified**: `stress_test_noise.py` directly invokes `evaluate_v4.py --noise`, executing the exact same `run_single_episode()` function, Habitat `o.get("collided", False)` accumulation, `max_steps=60`, and termination/reset logic as the clean run (zero discrepancy in metric accounting).
 - **Verified Physical Mechanism**: Because `LocalObstacleMemory` queries the **minimum** depth (`along.min()`) inside each `0.36m`-wide corridor, adding zero-mean Gaussian noise (`σ=0.05m`) induces a **one-sided conservative bias on the minimum statistic**, pulling marginal near-furniture clearances downward by `~0.10–0.15m` (plus rare `>0.08m` positive fluctuations on `0.2%` zero-depth background pixels). Across the 60 ReplicaCAD Unseen episodes, this raised Harness intervention (`69.8% → 75.9%` for `G4`, `73.2% → 79.7%` for `G3`, `54.0% → 65.5%` for `G0`) and broke deterministic greedy (`do_sample=False`) corner-rubbing deadlocks (reducing `≥10`-collision episodes in `G4` from `13/60` to `1/60`):
   - `rcad_test_030` (`v3_sc1_staging_17`): Clean `steps=60, coll=57, AutoSR=0` (slot 1 clear `1.99m`, trapped in corner loop) → Noisy `steps=16, coll=0, AutoSR=1, fin=0.86m` (noise pruned slot 1 to `0.61m < 0.72m`, breaking deadlock).

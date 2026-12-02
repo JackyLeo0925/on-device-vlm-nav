@@ -1,4 +1,4 @@
-"""Physical-Visual Harness (v3/v4): tilted depth projection, 8-frame ego obstacle memory, fixed-slot UI & anti-loop."""
+"""Physical-Visual Harness: tilted depth projection, 8-frame ego obstacle memory, fixed-slot UI & anti-loop."""
 import math
 import numpy as np
 import cv2
@@ -138,7 +138,7 @@ def project_floor(th_deg, D=1.6):
 
 
 def draw_harness_overlay(rgb, clear, safe_slots, masked_slots):
-    """Fixed slots 1..5, ZERO <1m popup, prominent 6/7 escape badges when 1..5 all blocked."""
+    """Fixed slots 1..5 without oracle arrival cues, plus 6/7 escape badges when 1..5 are all blocked."""
     img = rgb.copy()
     for sid, th in SLOT_ANGLES.items():
         if sid not in safe_slots:
