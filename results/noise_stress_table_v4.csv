@@ -1,0 +1,7 @@
+Condition,Group,N,Autonomous_SR_pct,Autonomous_SPL_pct,Oracle_Stop_SR_pct,Oracle_Stop_SPL_pct,Mean_Final_Dist_m,Collisions_per_ep,Premature_Stop_pct
+Clean Depth,G0_geom_baseline,60,85.0,79.2,85.0,79.2,1.569,5.8,3.33
+Noisy Depth (sigma=0.05m + 10% Drop),G0_geom_baseline,60,76.67,71.0,76.67,71.0,2.052,1.683,1.67
+Clean Depth,G3_7B_harness,60,0.0,0.0,81.67,57.7,4.46,10.283,0.0
+Noisy Depth (sigma=0.05m + 10% Drop),G3_7B_harness,60,0.0,0.0,76.67,55.73,3.551,2.133,0.0
+Clean Depth,G4_3B_harness_lora,60,78.33,58.43,78.33,58.43,2.414,10.067,0.0
+Noisy Depth (sigma=0.05m + 10% Drop),G4_3B_harness_lora,60,78.33,52.91,78.33,53.02,1.751,1.1,0.0

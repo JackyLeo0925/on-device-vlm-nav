@@ -1,0 +1,26 @@
+seed: 42
+camera:
+  height_m: 1.15
+  pitch_deg: -15.0
+  resolution: [512, 512]
+  hfov_deg: 90.0
+navigation:
+  forward_step_m: 0.50
+  slot_angles_deg: {1: 40, 2: 20, 3: 0, 4: -20, 5: -40}
+  escape_turn_deg: 60.0
+  corridor_half_width_m: 0.18
+  min_clearance_m: 0.72
+  max_steps: 60
+  success_radius_m: 1.0
+lora:
+  base_model: Qwen/Qwen2.5-VL-3B-Instruct
+  teacher_model: Qwen/Qwen2.5-VL-7B-Instruct
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lr: 1.5e-4
+  epochs: 3
+  grad_accum: 8
+noise_stress_test:
+  gaussian_sigma_m: 0.05
+  pixel_dropout_prob: 0.10

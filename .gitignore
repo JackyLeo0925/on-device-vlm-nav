@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+models/
+data/
+checkpoints/
+*.glb
+*.ply
+*.navmesh
+*.safetensors
+*.bin
+*.pt
+.DS_Store
