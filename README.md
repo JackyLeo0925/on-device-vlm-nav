@@ -50,6 +50,39 @@ Closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating **Q
 ![Noise Robustness](assets/figures/noise_robustness_v4.png)
 ![Qualitative Trajectories](assets/figures/qualitative_trajectories_v4.png)
 
+## Semantic ObjectNav (Without Goal Coordinates)
+
+To evaluate whether visual-language policies can navigate without GPS/PointGoal coordinates, we extend the framework to **coordinate-free Semantic ObjectNav** on the exact same scene-disjoint ReplicaCAD split (`45` Train / `15` Val / `30` Unseen Test = `60` unseen episodes, `10` episodes per category across `sofa`, `chair`, `table`, `tv_stand`, `potted_plant`, and `refrigerator`; `DTG ∈ [3.58m, 11.40m]`, `max_steps=80`, 1.0m AABB exterior navigable viewpoint success region, no oracle arrival cues).
+
+- **Sensor-Only Frontier Memory (`src/frontier_memory.py`)**: Adds a lightweight 0.5m ego-odometry explored grid to tag candidate slots (`1..5`) and escape turns (`6/7`) as `unexplored frontier` vs. `visited`, without access to any ground-truth map or goal coordinates.
+- **Stage 2 Trajectory Composition (`results/data_stats_v5.json`)**: `7B+Harness+Frontier` yielded `51` clean Train trajectories (`34.0%`, `986` steps), supplemented on Train with `99` Habitat `ShortestPathFollower` trajectories (`66.0%`, `1,364` steps) projected onto the identical 6-action Harness+Frontier visual interface (`150` Train trajectories / `2,350` step pairs; `24` Val trajectories / `359` step pairs).
+- **Merged LoRA Deployment (`merge_and_unload()`)**: `O4_3B_harness_lora` merges LoRA weights into `Qwen2.5-VL-3B` before evaluation (`20/20` = `100.0%` action agreement on validation frames, reducing step latency by `34.4%` from `0.185 s` to `0.122 s`).
+
+### 5-Group ObjectNav Benchmark (60 Unseen Episodes, 300 Rollouts)
+
+| Group | Auto SR (%) | Auto SPL (%) | Oracle SR (%) | Oracle SPL (%) | Soft-SPL (%) | Final DTG (m) | Coll/ep | Premature Stop (%) | Latency (s) | VRAM (GB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `O0_frontier_geom` | **15.0** | **8.8** | 21.7 | 16.9 | 14.5 | 5.21 | 2.23 | 85.0 | 0.002 | 0.00 |
+| `O1_3B_free` | **0.0** | **0.0** | 8.3 | 7.4 | 9.9 | 5.46 | 76.90 | 0.0 | 0.145 | 7.07 |
+| `O2_3B_harness` | **0.0** | **0.0** | 70.0 | 33.8 | 6.7 | 3.87 | 17.87 | 0.0 | 0.144 | 7.09 |
+| `O3_7B_harness` | **0.0** | **0.0** | 35.0 | 24.0 | 11.6 | 4.63 | 13.52 | 1.7 | 0.178 | 15.59 |
+| `O4_3B_harness_lora` | **31.7** | **20.2** | 35.0 | 24.1 | 43.9 | 2.71 | 9.07 | 36.7 | 0.123 | 7.28 |
+
+### Per-Category Autonomous SR (%) (10 Episodes per Category)
+
+| Category | `O0_frontier_geom` | `O1_3B_free` | `O2_3B_harness` | `O3_7B_harness` | `O4_3B_harness_lora` |
+|---|---:|---:|---:|---:|---:|
+| **Sofa** | 10.0 | 0.0 | 0.0 | 0.0 | **50.0** |
+| **Chair** | 20.0 | 0.0 | 0.0 | 0.0 | **30.0** |
+| **Table** | 20.0 | 0.0 | 0.0 | 0.0 | **30.0** |
+| **TV Stand** | 0.0 | 0.0 | 0.0 | 0.0 | **10.0** |
+| **Potted Plant** | 20.0 | 0.0 | 0.0 | 0.0 | **30.0** |
+| **Refrigerator** | 20.0 | 0.0 | 0.0 | 0.0 | **40.0** |
+
+![ObjectNav Metrics](assets/figures/objectnav_metrics_v5.png)
+![ObjectNav Per-Category SR](assets/figures/objectnav_category_sr_v5.png)
+![ObjectNav Qualitative](assets/figures/objectnav_qualitative_v5.png)
+
 ## Repository Structure
 ```text
 on-device-vlm-nav/
@@ -80,8 +113,19 @@ for g in G0_geom_baseline G1_3B_free G2_3B_harness G3_7B_harness G4_3B_harness_l
   python scripts/evaluate_v4.py --group $g
 done
 python scripts/stress_test_noise.py
-# 6. Regenerate figures & summary tables
+# 6. Regenerate PointGoal figures & summary tables
 python scripts/generate_plots.py
+
+# 7. Coordinate-Free Semantic ObjectNav (v5) reproduction
+python scripts/make_objectnav_splits.py
+python scripts/collect_objectnav_teacher.py --mode collect --split train --shard 0 --num_shards 2 --gpu 0
+python scripts/collect_objectnav_teacher.py --mode collect --split train --shard 1 --num_shards 2 --gpu 1
+python scripts/collect_objectnav_teacher.py --mode finalize --num_shards 2
+python scripts/train_lora_objectnav.py --epochs 3 --lr 1.5e-4 --oversample_stop 3 --gpu 0
+for g in O0_frontier_geom O1_3B_free O2_3B_harness O3_7B_harness O4_3B_harness_lora; do
+  python scripts/evaluate_objectnav.py --group $g --gpu 0
+done
+python scripts/make_objectnav_report_and_plots.py
 ```
 
 ## Limitations

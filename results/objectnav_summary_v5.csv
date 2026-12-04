@@ -1,0 +1,6 @@
+Group,N,Autonomous_SR_pct,Autonomous_SPL_pct,Oracle_Stop_SR_pct,Oracle_Stop_SPL_pct,Soft_SPL_pct,Mean_Final_DTG_m,Collisions_per_ep,Premature_Stop_pct,Avg_Latency_s,Peak_VRAM_GB,Harness_Intervention_pct
+O0_frontier_geom,60,15.0,8.82,21.67,16.93,14.53,5.215,2.233,85.0,0.0023,0.0,84.49
+O1_3B_free,60,0.0,0.0,8.33,7.36,9.92,5.463,76.9,0.0,0.1453,7.07,0.0
+O2_3B_harness,60,0.0,0.0,70.0,33.76,6.69,3.874,17.867,0.0,0.1442,7.09,76.77
+O3_7B_harness,60,0.0,0.0,35.0,23.99,11.55,4.629,13.517,1.67,0.1779,15.59,90.44
+O4_3B_harness_lora,60,31.67,20.17,35.0,24.05,43.89,2.713,9.067,36.67,0.1232,7.28,87.38

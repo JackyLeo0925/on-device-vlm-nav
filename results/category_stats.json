@@ -1,0 +1,123 @@
+{
+  "seed": 42,
+  "total_scenes_scanned": 90,
+  "split_counts": {
+    "train": 45,
+    "val": 15,
+    "unseen_test": 30
+  },
+  "candidate_categories": [
+    "sofa",
+    "chair",
+    "table",
+    "tv_stand",
+    "potted_plant",
+    "refrigerator"
+  ],
+  "selected_categories": [
+    "sofa",
+    "chair",
+    "table",
+    "tv_stand",
+    "potted_plant",
+    "refrigerator"
+  ],
+  "per_split_stats": {
+    "train": {
+      "sofa": {
+        "scenes_present": 45,
+        "scenes_with_viewpoints": 42,
+        "total_instances": 45
+      },
+      "chair": {
+        "scenes_present": 45,
+        "scenes_with_viewpoints": 42,
+        "total_instances": 94
+      },
+      "table": {
+        "scenes_present": 45,
+        "scenes_with_viewpoints": 43,
+        "total_instances": 129
+      },
+      "tv_stand": {
+        "scenes_present": 45,
+        "scenes_with_viewpoints": 41,
+        "total_instances": 45
+      },
+      "potted_plant": {
+        "scenes_present": 45,
+        "scenes_with_viewpoints": 39,
+        "total_instances": 91
+      },
+      "refrigerator": {
+        "scenes_present": 45,
+        "scenes_with_viewpoints": 41,
+        "total_instances": 45
+      }
+    },
+    "val": {
+      "sofa": {
+        "scenes_present": 15,
+        "scenes_with_viewpoints": 14,
+        "total_instances": 15
+      },
+      "chair": {
+        "scenes_present": 15,
+        "scenes_with_viewpoints": 14,
+        "total_instances": 38
+      },
+      "table": {
+        "scenes_present": 15,
+        "scenes_with_viewpoints": 14,
+        "total_instances": 43
+      },
+      "tv_stand": {
+        "scenes_present": 15,
+        "scenes_with_viewpoints": 14,
+        "total_instances": 15
+      },
+      "potted_plant": {
+        "scenes_present": 15,
+        "scenes_with_viewpoints": 14,
+        "total_instances": 32
+      },
+      "refrigerator": {
+        "scenes_present": 15,
+        "scenes_with_viewpoints": 14,
+        "total_instances": 15
+      }
+    },
+    "unseen_test": {
+      "sofa": {
+        "scenes_present": 30,
+        "scenes_with_viewpoints": 29,
+        "total_instances": 30
+      },
+      "chair": {
+        "scenes_present": 30,
+        "scenes_with_viewpoints": 29,
+        "total_instances": 72
+      },
+      "table": {
+        "scenes_present": 30,
+        "scenes_with_viewpoints": 29,
+        "total_instances": 83
+      },
+      "tv_stand": {
+        "scenes_present": 30,
+        "scenes_with_viewpoints": 29,
+        "total_instances": 30
+      },
+      "potted_plant": {
+        "scenes_present": 30,
+        "scenes_with_viewpoints": 29,
+        "total_instances": 62
+      },
+      "refrigerator": {
+        "scenes_present": 30,
+        "scenes_with_viewpoints": 29,
+        "total_instances": 30
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ SLOT_DESC = {
 
 
 class VLMAgent:
-    def __init__(self, model_dir, lora_dir=None, device="cuda:0"):
+    def __init__(self, model_dir, lora_dir=None, device="cuda:0", merge_lora=False):
         import torch
         from transformers import Qwen2_5_VLForConditionalGeneration, AutoProcessor
         self.torch = torch
@@ -24,6 +24,8 @@ class VLMAgent:
         if lora_dir:
             from peft import PeftModel
             base = PeftModel.from_pretrained(base, lora_dir)
+            if merge_lora:
+                base = base.merge_and_unload()
         self.model = base.eval()
         self.proc = AutoProcessor.from_pretrained(model_dir)
 
