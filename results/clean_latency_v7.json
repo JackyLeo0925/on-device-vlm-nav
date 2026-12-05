@@ -1,0 +1,27 @@
+{
+  "episode_id": "hm3d_test_000",
+  "scene": "4ok3usBNeis.basis.glb",
+  "results": {
+    "H4_sft_v5": {
+      "warmup_steps": 5,
+      "timed_steps": 20,
+      "mean_step_latency_s": 0.144,
+      "mean_vlm_latency_s": 0.1304,
+      "peak_vram_gb": 7.08
+    },
+    "H5_offline_dpo": {
+      "warmup_steps": 5,
+      "timed_steps": 20,
+      "mean_step_latency_s": 0.1563,
+      "mean_vlm_latency_s": 0.14,
+      "peak_vram_gb": 7.08
+    },
+    "H7_online_dpo_r2": {
+      "warmup_steps": 5,
+      "timed_steps": 20,
+      "mean_step_latency_s": 0.1541,
+      "mean_vlm_latency_s": 0.1382,
+      "peak_vram_gb": 7.08
+    }
+  }
+}

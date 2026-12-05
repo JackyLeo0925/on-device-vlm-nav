@@ -6,15 +6,16 @@
 ![Backbone](https://img.shields.io/badge/VLM-Qwen2.5--VL--3B%20%2F%207B-6f42c1.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
-A closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating on-device **Qwen2.5-VL-3B** policies under strict scene-disjoint ReplicaCAD splits (`45` Train / `15` Val / `30` Unseen Test) and autonomous stopping without oracle arrival cues. Combining a sensor-grounded physical-visual harness (`LocalObstacleMemory` + 0.5m ego-odometry `FrontierMemory`) with **Failure-Targeted Iterative Online Step-DPO and Cumulative Failure Replay**, a merged **3B** policy (`7.09 GB` VRAM) improves **coordinate-free Semantic ObjectNav Autonomous SR** on 60 unseen episodes from **`0.0%` (zero-shot 3B/7B) → `31.7%` (SFT) → `70.0%` (Iterative Online Step-DPO R2)**, outperforming pure geometric frontier exploration (`15.0%`) by **`+55.0 pp`** and matched-budget offline DPO (`45.0%`) by **`+25.0 pp`**.
+A closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating on-device **Qwen2.5-VL-3B** policies under strict scene-disjoint ReplicaCAD splits (`45` Train / `15` Val / `30` Unseen Test), **strict zero-shot transfer to real 3D-scanned HM3D-v2 houses** (`120` official episodes across `35` real houses), and autonomous stopping without oracle arrival cues. Combining a sensor-grounded physical-visual harness (`LocalObstacleMemory` + 0.5m ego-odometry `FrontierMemory`) with **Failure-Targeted Iterative Online Step-DPO and Cumulative Failure Replay**, a merged **3B** policy (`7.08–7.09 GB` VRAM, `~6.5 Hz`) improves **coordinate-free Semantic ObjectNav Autonomous SR** on ReplicaCAD from **`0.0%` (zero-shot 3B/7B) → `31.7%` (SFT) → `70.0%` (Iterative Online Step-DPO R2)**, and transfers strictly zero-shot to real HM3D-v2 scans at **`35.0%` Auto SR / `50.0%` Oracle SR** (vs. `19.2%` SFT, `16.7%` offline DPO, `15.8%` no-replay ablation, and `5.8%` geometric frontier) — including **`35.0%` Auto SR on never-seen open-vocabulary classes (`bed`, `toilet`)** and **`28.0%` Auto SR across multi-floor staircases**.
 
 ![v6 Iterative Online Step-DPO Progression](assets/figures/v6_iterative_progression.png)
 
 ## Headline Takeaways
 - **Breaking the Zero-Coordinate Bottleneck on a 3B Budget**: When GPS/PointGoal coordinates are removed, pure geometric frontier exploration drops from `81.1%` (PointGoal) to `15.0%` (ObjectNav), and zero-shot VLMs (`3B` and `7B`) stall at `0.0%` Autonomous SR. Two rounds of Failure-Targeted Iterative Online Step-DPO raise a merged 3B model (`7.09 GB` VRAM) to **`70.0%` Autonomous SR** (`45.8%` Auto SPL, `78.3%` Oracle SR, `50.3%` Soft-SPL) while cutting premature stopping from `36.7%` to **`11.7%`**.
-- **Online Failure Mining vs. Matched Offline DPO**: Under an identical `228`-pair preference budget, offline DPO on random teacher-state negatives (`O5_offline_dpo`) reaches `45.0%` Auto SR (`10.0%` on `TV Stand`), whereas closed-loop online mining of real policy failures (`FP_STOP`, `FN_STOP`, `COLL_DETOUR`) pushes `O6` to `56.7%` and `O7` to **`70.0%`** (`TV Stand`: **`10.0% → 70.0%`**, `Chair`/`Table`: **`30.0% → 90.0%`**).
-- **Cumulative Failure Replay Prevents Boundary Oscillation**: Because Round 1 slashes `FP_STOP` (`47 → 21`) while exposing `FN_STOP` (`33 → 98`), training Round 2 without Round-1 `FP_STOP` anchors (`O7a_r2_noreplay`) causes severe stopping-boundary forgetting (`Premature Stop = 75.0%`, `Auto SR = 21.7%`). Retaining cumulative `R1 ∪ R2` failure anchors (`O7_online_dpo_r2`) eliminates oscillation and delivers an additional **`+13.3 pp`** gain.
-- **Single-GPU Training & Merged Deployment**: Pre-computing reference log-probabilities allows DPO training on a single GPU at **`8.09 GB` peak VRAM**, and merging adapters via `merge_and_unload()` eliminates PEFT runtime overhead (`0.102–0.144 s/step` at `7.09–7.28 GB` VRAM — `53.3%` less memory than 7B's `15.59 GB`).
+- **Strict Zero-Shot Transfer to Real 3D Scans (HM3D-v2, `N=120`)**: Evaluated without fine-tuning or HM3D-specific hacks across `35` real multi-room/multi-floor HM3D houses, `H7_online_dpo_r2` reaches **`35.0%` Auto SR (`16.7%` SPL, `50.0%` Oracle SR)** — beating SFT (`19.2%`) by **`+15.8 pp`**, matched offline DPO (`16.7%`) by **`+18.3 pp`**, no-replay ablation (`15.8%`) by **`+19.2 pp`**, and geometric frontier (`5.8%`) by **`6.0×`**. Notably, it retains open-vocabulary generalization on never-seen categories (`bed`: `35.0%`, `toilet`: `35.0%`; **`18.9%` SPL**) and climbs/descends stairs zero-shot on multi-floor episodes (**`28.0%` Auto SR / `40.0%` Oracle SR**).
+- **Online Failure Mining vs. Matched Offline DPO**: Under an identical `228`-pair preference budget, offline DPO on random teacher-state negatives (`O5`/`H5`) lags on ReplicaCAD (`45.0%` vs. `70.0%`) and *regresses* below SFT on real HM3D scans (`16.7%` vs. `19.2%`), whereas closed-loop online mining of real policy failures (`FP_STOP`, `FN_STOP`, `COLL_DETOUR`) drives large gains in both synthetic and real-scan domains.
+- **Cumulative Failure Replay Prevents Boundary Oscillation**: Removing Round-1 `FP_STOP` anchors (`O7a`/`H7a`) causes severe stopping-boundary forgetting on both ReplicaCAD (`Premature Stop = 75.0%`, `Auto SR = 21.7%`) and real HM3D scans (`Premature Stop = 74.2%`, `85.0%` on unseen open-vocab classes, `Auto SR = 15.8%`). Retaining cumulative `R1 ∪ R2` failure anchors eliminates oscillation in both domains.
+- **Single-GPU Training & Merged Deployment**: Pre-computing reference log-probabilities allows DPO training on a single GPU at **`8.09 GB` peak VRAM**, and merging adapters via `merge_and_unload()` eliminates PEFT runtime overhead (**`0.154 s/step` / `6.5 Hz` standalone on HM3D** at **`7.08 GB` VRAM** — `53.3%` less memory than 7B's `15.59 GB`).
 
 ---
 
@@ -57,7 +58,51 @@ A closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating o
 
 ---
 
-## Part 2: PointGoal Navigation & Depth-Noise Robustness (`v4`)
+## Part 2: Zero-Shot Cross-Dataset Transfer to Real 3D Scans (ReplicaCAD → HM3D-v2, `v7`)
+
+To verify that Online Step-DPO + Cumulative Failure Replay learns generalizable visual navigation rather than overfitting to synthetic ReplicaCAD apartments, we evaluate the **exact ReplicaCAD-trained merged weights (`H4`/`H5`/`H7a`/`H7`) strictly zero-shot** — with zero fine-tuning and zero HM3D-specific modifications — on **120 fixed episodes** sampled deterministically (`seed=42`) from the official `objectnav_hm3d_v2` validation split across **35 real 3D-scanned HM3D houses** (`600` rollouts total):
+- **In-Taxonomy Overlapping 4 Classes (`80` episodes)**: `chair`→`chair`, `couch`→`sofa`, `plant`→`potted plant`, `tv_monitor`→`TV stand` (`20`/class).
+- **Open-Vocab Never-Seen 2 Classes (`40` episodes)**: `bed` and `toilet` (`20`/class; never present in ReplicaCAD training or DPO mining).
+- **Multi-Floor Split**: `95` same-floor episodes + `25` cross-floor episodes (`|Δy| > 1.2m`; zero staircases in ReplicaCAD training).
+
+### 5-Group Zero-Shot HM3D-v2 Summary (120 Episodes × 5 Groups = 600 Rollouts)
+
+| Subset | Group | N | Auto SR (%) | Auto SPL (%) | Oracle SR (%) | Soft-SPL (%) | Final DTG (m) | Coll/ep | PremStop (%) | Clean Lat (s) | VRAM (GB) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Overall** | `H0_frontier_geom` | 120 | 5.8 | 3.2 | 9.2 | 10.6 | 6.45 | 1.27 | 94.2 | 0.003 | 0.00 |
+| **Overall** | `H4_sft_v5` | 120 | 19.2 | 10.5 | 25.8 | 20.2 | 5.17 | 3.49 | 22.5 | **0.144** | **7.08** |
+| **Overall** | `H5_offline_dpo` | 120 | 16.7 | 8.6 | 25.0 | 18.4 | 5.63 | 2.98 | 20.0 | 0.156 | 7.08 |
+| **Overall** | `H7a_r2_noreplay` | 120 | 15.8 | 8.7 | 20.8 | 20.5 | 5.18 | 1.51 | 74.2 | 0.176 | 7.09 |
+| **Overall** | **`H7_online_dpo_r2`** | 120 | **35.0** | **16.7** | **50.0** | 20.4 | **4.37** | 2.49 | **17.5** | 0.154 | **7.08** |
+| **In-Taxonomy (4)** | `H4_sft_v5` | 80 | 21.2 | 11.5 | 31.2 | 20.4 | 5.04 | 4.21 | 20.0 | 0.144 | 7.08 |
+| **In-Taxonomy (4)** | `H5_offline_dpo` | 80 | 17.5 | 8.4 | 30.0 | 17.1 | 5.57 | 4.45 | 15.0 | 0.156 | 7.08 |
+| **In-Taxonomy (4)** | **`H7_online_dpo_r2`** | 80 | **35.0** | **15.6** | **56.2** | 19.5 | **3.96** | 3.39 | **13.8** | 0.154 | 7.08 |
+| **Open-Vocab (2)** | `H4_sft_v5` | 40 | 15.0 | 8.4 | 15.0 | 19.9 | 5.45 | 2.05 | 27.5 | 0.144 | 7.08 |
+| **Open-Vocab (2)** | `H5_offline_dpo` | 40 | 15.0 | 8.9 | 15.0 | 21.0 | 5.75 | 0.03 | 30.0 | 0.156 | 7.08 |
+| **Open-Vocab (2)** | `H7a_r2_noreplay` | 40 | 7.5 | 3.6 | 12.5 | 15.0 | 6.20 | 0.03 | 85.0 | 0.188 | 7.09 |
+| **Open-Vocab (2)** | **`H7_online_dpo_r2`** | 40 | **35.0** | **18.9** | **37.5** | **22.1** | **5.18** | 0.70 | **25.0** | 0.154 | 7.08 |
+| **Same-Floor** | **`H7_online_dpo_r2`** | 95 | **36.8** | **17.6** | **52.6** | 21.3 | **3.92** | 2.61 | **17.9** | 0.154 | 7.08 |
+| **Cross-Floor** | `H4_sft_v5` / `H5` / **`H7`** | 25 | 8.0 / 4.0 / **28.0** | 4.8 / 2.6 / **13.1** | 20.0 / 12.0 / **40.0** | 14.0 / 16.4 / **16.8** | 7.09 / 7.43 / **6.09** | 5.64 / 0.08 / 2.04 | 24.0 / 20.0 / **16.0** | 0.144–0.156 | 7.08 |
+
+### Per-Category Zero-Shot HM3D-v2 Auto SR (%) (20 Episodes / Class)
+
+| Category | Split | `H0` Geom | `H4` SFT | `H5` Offline DPO | `H7a` R2 No-Replay | **`H7` Online R2+Replay** |
+|---|---|---:|---:|---:|---:|---:|
+| **Chair** | In-Taxonomy | 15.0 | 35.0 | 40.0 | 25.0 | **60.0** |
+| **Couch** | In-Taxonomy | 0.0 | 30.0 | 20.0 | 20.0 | **45.0** |
+| **Plant** | In-Taxonomy | 5.0 | 15.0 | 10.0 | **30.0** | 25.0 |
+| **TV Monitor** | In-Taxonomy | 5.0 | 5.0 | 0.0 | 5.0 | **10.0** *(50.0% Oracle)* |
+| **Bed** | Open-Vocab (Unseen) | 5.0 | 15.0 | 10.0 | 5.0 | **35.0** |
+| **Toilet** | Open-Vocab (Unseen) | 5.0 | 15.0 | 20.0 | 10.0 | **35.0** |
+
+> *Full breakdown & standalone latency*: See [results/report_v7_hm3d.md](results/report_v7_hm3d.md) and [results/clean_latency_v7.json](results/clean_latency_v7.json). Standalone zero-concurrency latency on RTX 4090 is `0.1541 s/step` (`6.49 Hz`, `7.08 GB` VRAM) for `H7_online_dpo_r2`, matching `H4_sft_v5` (`0.1440 s/step`, `7.08 GB`).
+
+![HM3D-v2 Zero-Shot Transfer Comparison](assets/figures/hm3d_transfer_comparison_v7.png)
+![HM3D-v2 Per-Category Zero-Shot SR](assets/figures/hm3d_category_sr_v7.png)
+
+---
+
+## Part 3: PointGoal Navigation & Depth-Noise Robustness (`v4`)
 
 We also benchmark the underlying physical-visual harness and `7B → 3B` LoRA trajectory distillation on **90 fixed PointGoal episodes** (`60` ReplicaCAD Unseen + `30` Cross-Domain across `Skokloster Castle`, `Apartment 1`, and `Van Gogh Room`, `450` rollouts total) without oracle arrival hints.
 
@@ -96,7 +141,9 @@ We also benchmark the underlying physical-visual harness and `7B → 3B` LoRA tr
 
 ```text
 on-device-vlm-nav/
-├── assets/figures/                      # 300-DPI figures for ObjectNav (v5/v6) and PointGoal (v4)
+├── assets/figures/                      # 300-DPI figures for HM3D-v2 (v7), ObjectNav (v5/v6) and PointGoal (v4)
+│   ├── hm3d_transfer_comparison_v7.png
+│   ├── hm3d_category_sr_v7.png
 │   ├── v6_iterative_progression.png
 │   ├── v6_category_gain.png
 │   ├── objectnav_metrics_v5.png
@@ -108,8 +155,8 @@ on-device-vlm-nav/
 │   ├── noise_robustness_v4.png
 │   └── qualitative_trajectories_v4.png
 ├── configs/                             # Experiment config & scene_splits.json (45/15/30)
-├── results/                             # CSV tables, training/mining logs & full markdown reports (v4/v5/v6)
-├── scripts/                             # End-to-end reproduction scripts (PointGoal v4, ObjectNav v5, Online DPO v6)
+├── results/                             # CSV tables, training/mining logs & full markdown reports (v4/v5/v6/v7)
+├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7 HM3D)
 ├── src/                                 # Simulator wrapper, physical harness, frontier memory, VLM & metrics
 │   ├── env_wrapper.py
 │   ├── harness.py
@@ -162,11 +209,21 @@ for g in O5_offline_dpo O6_online_dpo_r1 O7_online_dpo_r2; do
   python scripts/run_chunked_v6.py scripts/evaluate_v6_dpo.py --group $g --gpu 0 --max_scenes 6
 done
 python scripts/make_v6_report_and_plots.py
+
+# 4. Zero-Shot Cross-Dataset Transfer on Real 3D Scans (HM3D-v2, v7)
+# Requires official hm3d_val_v0.2 scenes & objectnav_hm3d_v2 validation episodes under ./data
+python scripts/make_hm3d_splits_v7.py
+for g in H0_frontier_geom H4_sft_v5 H5_offline_dpo H7a_r2_noreplay H7_online_dpo_r2; do
+  python scripts/run_chunked_v6.py scripts/evaluate_hm3d_v7.py --group $g --gpu 0 --max_scenes 4
+done
+python scripts/benchmark_clean_latency_v7.py
+python scripts/make_v7_report_and_plots.py
 ```
 
 ---
 
 ## Limitations & Ongoing Work
-- **Synthetic Single-Domain Asset Bias (ReplicaCAD → HM3D-v2)**: While ReplicaCAD provides clean scene-disjoint furnished apartments, its synthetic CAD furniture shares consistent textures and single-floor layouts; evaluating zero-shot transfer and multi-floor exploration on real-world 3D scans (**HM3D-v2**) is the primary next step.
+- **Multi-Room Horizon & Real-Scan Collision Geometry on HM3D-v2**: In real HM3D houses, `35.0%` (`42/120`) of `H7`'s failures are 80-step exploration timeouts in large multi-room/multi-floor layouts, and irregular doorways/stair railings raise real-scan collisions (`2.49/ep`). Extending the step horizon (`max_steps=150–250`) and adding adaptive doorway-clearance margins should further unlock reachability.
+- **Taxonomy Prompt Mismatch (`tv_monitor` → `"TV stand"`) & Small-Object Stopping**: `H7` reaches `50.0%` (`10/20`) of HM3D `tv_monitor` targets (`Oracle SR`) but calls `STOP` on only `2/10`, because ReplicaCAD's `"TV stand"` label does not match wall-mounted flatscreens or desktop monitors without stands; similarly, small/occluded `plant` instances show a `55% → 25%` Oracle-to-Auto stopping gap. Prompting directly with the native category string (`"TV or monitor"`) and adding multi-view close-range verification remain immediate improvements.
 - **Privileged Simulator Counterfactuals During Training**: Although deployment and evaluation are strictly coordinate-free and first-person only, training-stage counterfactual preference pairs (`ShortestPathFollower`) rely on simulator navmesh access during offline/online mining rather than unsupervised real-robot self-supervision.
-- **Long-Tail Narrow-Corner Deadlocks & Close-Range Visual Ambiguity**: `10/60` narrow-furniture deadlock episodes account for `87%` of `O7`'s mean collisions (`median = 1`, `mean = 11.28`), and `3/4` remaining `FN_STOP` misses occur on close-range plain white refrigerator doors under `-15°` pitch; adding lightweight stochastic deadlock escape and multi-view close-range verification remains future work.
+- **Long-Tail Narrow-Corner Deadlocks**: On ReplicaCAD, `10/60` narrow-furniture deadlock episodes account for `87%` of `O7`'s mean collisions (`median = 1`, `mean = 11.28`); lightweight stochastic deadlock escape remains future work.
