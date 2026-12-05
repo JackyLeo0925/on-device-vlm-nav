@@ -1,0 +1,74 @@
+{
+  "round_1": {
+    "train": {
+      "num_rollouts": 180,
+      "rollout_auto_sr_pct": 37.22,
+      "rollout_premature_stop_pct": 26.11,
+      "rollout_mean_collisions": 17.04,
+      "total_pairs": 228,
+      "counts_by_type": {
+        "FP_STOP": 47,
+        "FN_STOP": 33,
+        "COLL_DETOUR": 148
+      },
+      "pct_by_type": {
+        "FP_STOP": 20.61,
+        "FN_STOP": 14.47,
+        "COLL_DETOUR": 64.91
+      }
+    },
+    "val": {
+      "num_rollouts": 30,
+      "rollout_auto_sr_pct": 26.67,
+      "rollout_premature_stop_pct": 40.0,
+      "rollout_mean_collisions": 20.23,
+      "total_pairs": 52,
+      "counts_by_type": {
+        "FP_STOP": 12,
+        "FN_STOP": 4,
+        "COLL_DETOUR": 36
+      },
+      "pct_by_type": {
+        "FP_STOP": 23.08,
+        "FN_STOP": 7.69,
+        "COLL_DETOUR": 69.23
+      }
+    }
+  },
+  "round_2": {
+    "train": {
+      "num_rollouts": 180,
+      "rollout_auto_sr_pct": 50.0,
+      "rollout_premature_stop_pct": 11.67,
+      "rollout_mean_collisions": 24.73,
+      "total_pairs": 273,
+      "counts_by_type": {
+        "FP_STOP": 21,
+        "FN_STOP": 98,
+        "COLL_DETOUR": 154
+      },
+      "pct_by_type": {
+        "FP_STOP": 7.69,
+        "FN_STOP": 35.9,
+        "COLL_DETOUR": 56.41
+      }
+    },
+    "val": {
+      "num_rollouts": 30,
+      "rollout_auto_sr_pct": 66.67,
+      "rollout_premature_stop_pct": 6.67,
+      "rollout_mean_collisions": 18.3,
+      "total_pairs": 54,
+      "counts_by_type": {
+        "FP_STOP": 2,
+        "FN_STOP": 19,
+        "COLL_DETOUR": 33
+      },
+      "pct_by_type": {
+        "FP_STOP": 3.7,
+        "FN_STOP": 35.19,
+        "COLL_DETOUR": 61.11
+      }
+    }
+  }
+}
