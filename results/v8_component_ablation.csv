@@ -1,0 +1,5 @@
+Variant,Configuration,Auto_SR_pct,Delta_vs_Full_pp,Auto_SPL_pct,Oracle_SR_pct,Soft_SPL_pct,Final_DTG_m,Collisions_per_ep,Premature_Stop_pct
+O7_online_dpo_r2 (Full Ours),Replay + NLL Anchor (0.1) + Failure Weights,70.0,0.0,45.77,78.33,50.3,1.623,11.283,11.67
+A2_uniform_weights (w/o Weighting),"Replay + NLL Anchor (0.1), Uniform w=1.0",68.33,-1.67,44.9,76.67,49.68,1.766,10.933,11.67
+A1_no_nll_anchor (w/o NLL Anchor),"Replay + Failure Weights, nll_coef=0.0",51.67,-18.33,28.11,86.67,30.26,2.625,15.967,3.33
+O7a_r2_noreplay (w/o Replay),"NLL Anchor (0.1) + Failure Weights, No R1 Replay",21.67,-48.33,17.65,23.33,46.57,2.719,3.967,75.0

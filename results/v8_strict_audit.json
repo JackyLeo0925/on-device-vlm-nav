@@ -1,0 +1,35 @@
+{
+  "H4_sft_v5_250": {
+    "num_episodes": 120,
+    "reported_auto_sr_count": 28,
+    "reported_auto_sr_pct": 23.33,
+    "strict_viewpoint_dtg_le_035_count": 28,
+    "strict_viewpoint_dtg_le_035_pct": 23.33,
+    "strict_viewpoint_dtg_le_025_count": 24,
+    "strict_viewpoint_dtg_le_025_pct": 20.0,
+    "fallback_only_count": 0,
+    "fallback_only_episodes": []
+  },
+  "H5_offline_dpo_250": {
+    "num_episodes": 120,
+    "reported_auto_sr_count": 28,
+    "reported_auto_sr_pct": 23.33,
+    "strict_viewpoint_dtg_le_035_count": 28,
+    "strict_viewpoint_dtg_le_035_pct": 23.33,
+    "strict_viewpoint_dtg_le_025_count": 25,
+    "strict_viewpoint_dtg_le_025_pct": 20.83,
+    "fallback_only_count": 0,
+    "fallback_only_episodes": []
+  },
+  "H7_online_dpo_r2_250": {
+    "num_episodes": 120,
+    "reported_auto_sr_count": 58,
+    "reported_auto_sr_pct": 48.33,
+    "strict_viewpoint_dtg_le_035_count": 58,
+    "strict_viewpoint_dtg_le_035_pct": 48.33,
+    "strict_viewpoint_dtg_le_025_count": 52,
+    "strict_viewpoint_dtg_le_025_pct": 43.33,
+    "fallback_only_count": 0,
+    "fallback_only_episodes": []
+  }
+}

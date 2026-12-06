@@ -1,4 +1,4 @@
-"""Qwen2.5-VL agent wrapper (base or +PEFT LoRA) with unified prompts (no oracle arrival cues) & greedy decoding."""
+"""Qwen2.5-VL agent wrapper (base or +PEFT LoRA) with autonomous-stopping prompts (no oracle arrival cues) & greedy decoding."""
 import re
 import time
 from .harness import SLOT_ANGLES
@@ -116,7 +116,7 @@ def build_vlm_prompt(use_harness, dist_e, ang, clear, avail_slots, masked_slots,
 
 
 def parse_vlm_action(raw, valid_ids):
-    m = re.search(r"\b(\d)\b", raw) or re.search(r"(\d)", raw)
+    m = re.search(r"(?<!\d)(\d)(?!\d)", raw)
     if m:
         val = int(m.group(1))
         if val in valid_ids:

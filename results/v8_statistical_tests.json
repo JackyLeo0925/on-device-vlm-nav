@@ -1,0 +1,352 @@
+{
+  "bootstrap_ci_95": [
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Group": "O4_sft_v5",
+      "N": 60,
+      "Auto_SR_pct": 31.67,
+      "Auto_SR_CI95": "[20.0, 43.3]",
+      "Auto_SPL_pct": 20.17,
+      "Auto_SPL_CI95": "[12.2, 28.9]"
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Group": "O5_offline_dpo",
+      "N": 60,
+      "Auto_SR_pct": 45.0,
+      "Auto_SR_CI95": "[31.7, 56.7]",
+      "Auto_SPL_pct": 29.42,
+      "Auto_SPL_CI95": "[20.5, 38.6]"
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Group": "O6_online_dpo_r1",
+      "N": 60,
+      "Auto_SR_pct": 56.67,
+      "Auto_SR_CI95": "[43.3, 68.3]",
+      "Auto_SPL_pct": 35.89,
+      "Auto_SPL_CI95": "[26.6, 45.2]"
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Group": "O7a_r2_noreplay",
+      "N": 60,
+      "Auto_SR_pct": 21.67,
+      "Auto_SR_CI95": "[11.7, 31.7]",
+      "Auto_SPL_pct": 17.65,
+      "Auto_SPL_CI95": "[9.2, 27.0]"
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Group": "A1_no_nll_anchor",
+      "N": 60,
+      "Auto_SR_pct": 51.67,
+      "Auto_SR_CI95": "[38.3, 63.3]",
+      "Auto_SPL_pct": 28.11,
+      "Auto_SPL_CI95": "[19.4, 36.8]"
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Group": "A2_uniform_weights",
+      "N": 60,
+      "Auto_SR_pct": 68.33,
+      "Auto_SR_CI95": "[56.7, 80.0]",
+      "Auto_SPL_pct": 44.9,
+      "Auto_SPL_CI95": "[35.6, 54.2]"
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Group": "O7_online_dpo_r2",
+      "N": 60,
+      "Auto_SR_pct": 70.0,
+      "Auto_SR_CI95": "[58.3, 81.7]",
+      "Auto_SPL_pct": 45.77,
+      "Auto_SPL_CI95": "[36.8, 54.9]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Overall",
+      "Group": "H4_sft_v5_250",
+      "N": 120,
+      "Auto_SR_pct": 23.33,
+      "Auto_SR_CI95": "[15.8, 30.8]",
+      "Auto_SPL_pct": 11.24,
+      "Auto_SPL_CI95": "[7.2, 15.8]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Overall",
+      "Group": "H5_offline_dpo_250",
+      "N": 120,
+      "Auto_SR_pct": 23.33,
+      "Auto_SR_CI95": "[15.8, 30.8]",
+      "Auto_SPL_pct": 10.14,
+      "Auto_SPL_CI95": "[6.2, 14.5]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Overall",
+      "Group": "H7_online_dpo_r2_250",
+      "N": 120,
+      "Auto_SR_pct": 48.33,
+      "Auto_SR_CI95": "[39.2, 57.5]",
+      "Auto_SPL_pct": 18.75,
+      "Auto_SPL_CI95": "[14.4, 23.4]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "In-Taxonomy (4)",
+      "Group": "H4_sft_v5_250",
+      "N": 80,
+      "Auto_SR_pct": 23.75,
+      "Auto_SR_CI95": "[15.0, 33.8]",
+      "Auto_SPL_pct": 11.83,
+      "Auto_SPL_CI95": "[6.8, 17.2]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "In-Taxonomy (4)",
+      "Group": "H5_offline_dpo_250",
+      "N": 80,
+      "Auto_SR_pct": 22.5,
+      "Auto_SR_CI95": "[13.8, 32.5]",
+      "Auto_SPL_pct": 9.5,
+      "Auto_SPL_CI95": "[5.0, 14.7]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "In-Taxonomy (4)",
+      "Group": "H7_online_dpo_r2_250",
+      "N": 80,
+      "Auto_SR_pct": 48.75,
+      "Auto_SR_CI95": "[37.5, 60.0]",
+      "Auto_SPL_pct": 17.82,
+      "Auto_SPL_CI95": "[12.7, 23.3]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Open-Vocab (2)",
+      "Group": "H4_sft_v5_250",
+      "N": 40,
+      "Auto_SR_pct": 22.5,
+      "Auto_SR_CI95": "[10.0, 35.0]",
+      "Auto_SPL_pct": 10.07,
+      "Auto_SPL_CI95": "[3.6, 18.1]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Open-Vocab (2)",
+      "Group": "H5_offline_dpo_250",
+      "N": 40,
+      "Auto_SR_pct": 25.0,
+      "Auto_SR_CI95": "[12.5, 40.0]",
+      "Auto_SPL_pct": 11.42,
+      "Auto_SPL_CI95": "[4.2, 20.2]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Open-Vocab (2)",
+      "Group": "H7_online_dpo_r2_250",
+      "N": 40,
+      "Auto_SR_pct": 47.5,
+      "Auto_SR_CI95": "[32.5, 62.5]",
+      "Auto_SPL_pct": 20.61,
+      "Auto_SPL_CI95": "[12.3, 29.6]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Cross-Floor",
+      "Group": "H4_sft_v5_250",
+      "N": 25,
+      "Auto_SR_pct": 16.0,
+      "Auto_SR_CI95": "[4.0, 32.0]",
+      "Auto_SPL_pct": 6.87,
+      "Auto_SPL_CI95": "[0.5, 14.5]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Cross-Floor",
+      "Group": "H5_offline_dpo_250",
+      "N": 25,
+      "Auto_SR_pct": 16.0,
+      "Auto_SR_CI95": "[4.0, 32.0]",
+      "Auto_SPL_pct": 4.83,
+      "Auto_SPL_CI95": "[0.5, 11.1]"
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Cross-Floor",
+      "Group": "H7_online_dpo_r2_250",
+      "N": 25,
+      "Auto_SR_pct": 44.0,
+      "Auto_SR_CI95": "[24.0, 64.0]",
+      "Auto_SPL_pct": 15.46,
+      "Auto_SPL_CI95": "[7.4, 24.4]"
+    }
+  ],
+  "mcnemar_exact_tests": [
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Comparison": "O7 vs O4 (SFT)",
+      "N": 60,
+      "A_SR_pct": 70.0,
+      "B_SR_pct": 31.67,
+      "Delta_pp": 38.33,
+      "n10_A_only": 27,
+      "n01_B_only": 4,
+      "McNemar_exact_p": 3.4e-05,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Comparison": "O7 vs O5 (Offline DPO)",
+      "N": 60,
+      "A_SR_pct": 70.0,
+      "B_SR_pct": 45.0,
+      "Delta_pp": 25.0,
+      "n10_A_only": 20,
+      "n01_B_only": 5,
+      "McNemar_exact_p": 0.004077,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Comparison": "O7 vs O7a (No Replay)",
+      "N": 60,
+      "A_SR_pct": 70.0,
+      "B_SR_pct": 21.67,
+      "Delta_pp": 48.33,
+      "n10_A_only": 29,
+      "n01_B_only": 0,
+      "McNemar_exact_p": 0.0,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "ReplicaCAD (N=60)",
+      "Subset": "Overall",
+      "Comparison": "O7 vs A1 (No NLL Anchor)",
+      "N": 60,
+      "A_SR_pct": 70.0,
+      "B_SR_pct": 51.67,
+      "Delta_pp": 18.33,
+      "n10_A_only": 18,
+      "n01_B_only": 7,
+      "McNemar_exact_p": 0.043285,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Overall",
+      "Comparison": "H7 vs H4 (SFT)",
+      "N": 120,
+      "A_SR_pct": 48.33,
+      "B_SR_pct": 23.33,
+      "Delta_pp": 25.0,
+      "n10_A_only": 36,
+      "n01_B_only": 6,
+      "McNemar_exact_p": 3e-06,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Overall",
+      "Comparison": "H7 vs H5 (Offline DPO)",
+      "N": 120,
+      "A_SR_pct": 48.33,
+      "B_SR_pct": 23.33,
+      "Delta_pp": 25.0,
+      "n10_A_only": 36,
+      "n01_B_only": 6,
+      "McNemar_exact_p": 3e-06,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "In-Taxonomy (4)",
+      "Comparison": "H7 vs H4 (SFT)",
+      "N": 80,
+      "A_SR_pct": 48.75,
+      "B_SR_pct": 23.75,
+      "Delta_pp": 25.0,
+      "n10_A_only": 24,
+      "n01_B_only": 4,
+      "McNemar_exact_p": 0.00018,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "In-Taxonomy (4)",
+      "Comparison": "H7 vs H5 (Offline DPO)",
+      "N": 80,
+      "A_SR_pct": 48.75,
+      "B_SR_pct": 22.5,
+      "Delta_pp": 26.25,
+      "n10_A_only": 24,
+      "n01_B_only": 3,
+      "McNemar_exact_p": 4.9e-05,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Open-Vocab (2)",
+      "Comparison": "H7 vs H4 (SFT)",
+      "N": 40,
+      "A_SR_pct": 47.5,
+      "B_SR_pct": 22.5,
+      "Delta_pp": 25.0,
+      "n10_A_only": 12,
+      "n01_B_only": 2,
+      "McNemar_exact_p": 0.012939,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Open-Vocab (2)",
+      "Comparison": "H7 vs H5 (Offline DPO)",
+      "N": 40,
+      "A_SR_pct": 47.5,
+      "B_SR_pct": 25.0,
+      "Delta_pp": 22.5,
+      "n10_A_only": 12,
+      "n01_B_only": 3,
+      "McNemar_exact_p": 0.035156,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Cross-Floor",
+      "Comparison": "H7 vs H4 (SFT)",
+      "N": 25,
+      "A_SR_pct": 44.0,
+      "B_SR_pct": 16.0,
+      "Delta_pp": 28.0,
+      "n10_A_only": 7,
+      "n01_B_only": 0,
+      "McNemar_exact_p": 0.015625,
+      "Significant_005": true
+    },
+    {
+      "Benchmark": "HM3D-v2 250-step",
+      "Subset": "Cross-Floor",
+      "Comparison": "H7 vs H5 (Offline DPO)",
+      "N": 25,
+      "A_SR_pct": 44.0,
+      "B_SR_pct": 16.0,
+      "Delta_pp": 28.0,
+      "n10_A_only": 7,
+      "n01_B_only": 0,
+      "McNemar_exact_p": 0.015625,
+      "Significant_005": true
+    }
+  ]
+}

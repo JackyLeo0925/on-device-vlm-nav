@@ -6,15 +6,14 @@
 ![Backbone](https://img.shields.io/badge/VLM-Qwen2.5--VL--3B%20%2F%207B-6f42c1.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
-A closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating on-device **Qwen2.5-VL-3B** policies under strict scene-disjoint ReplicaCAD splits (`45` Train / `15` Val / `30` Unseen Test), **strict zero-shot transfer to real 3D-scanned HM3D-v2 houses** (`120` official episodes across `35` real houses), and autonomous stopping without oracle arrival cues. Combining a sensor-grounded physical-visual harness (`LocalObstacleMemory` + 0.5m ego-odometry `FrontierMemory`) with **Failure-Targeted Iterative Online Step-DPO and Cumulative Failure Replay**, a merged **3B** policy (`7.08–7.09 GB` VRAM, `~6.5 Hz`) improves **coordinate-free Semantic ObjectNav Autonomous SR** on ReplicaCAD from **`0.0%` (zero-shot 3B/7B) → `31.7%` (SFT) → `70.0%` (Iterative Online Step-DPO R2)**, and transfers strictly zero-shot to real HM3D-v2 scans at **`35.0%` Auto SR / `50.0%` Oracle SR** (vs. `19.2%` SFT, `16.7%` offline DPO, `15.8%` no-replay ablation, and `5.8%` geometric frontier) — including **`35.0%` Auto SR on never-seen open-vocabulary classes (`bed`, `toilet`)** and **`28.0%` Auto SR across multi-floor staircases**.
+A closed-loop indoor visual navigation framework in **Habitat-Sim** built around a **sensor-grounded discrete-action VLM agent** (`Qwen2.5-VL-3B`) following a **Privileged-Training, Sensor-Only-Deployment** paradigm under strict scene-disjoint ReplicaCAD splits (`45` Train / `15` Val / `30` Unseen Test), **strict zero-shot transfer to real 3D-scanned HM3D-v2 houses** (`120` official episodes across `35` real houses), and autonomous stopping without oracle arrival cues. During training, simulator navmesh counterfactuals (`ShortestPathFollower`) are used solely to mine closed-loop failure pairs; at deployment, the agent operates strictly from first-person RGB-D and ego-odometry (`LocalObstacleMemory` + 0.5m `FrontierMemory`) with zero goal coordinates and zero map priors. Combining this harness with **Failure-Targeted Iterative Online Step-DPO and Cumulative Failure Replay**, a merged **3B** policy (`7.08–7.09 GB` VRAM, `~6.5 Hz`) improves **coordinate-free Semantic ObjectNav Autonomous SR** on ReplicaCAD from **`0.0%` (zero-shot 3B/7B) → `31.7%` (SFT) → `70.0%` (Iterative Online Step-DPO R2; `68.33 ± 2.89%` across 3 seeds)**, and transfers strictly zero-shot to real HM3D-v2 scans at **`35.0%` Auto SR (`max_steps=80`) → `48.3%` Auto SR (`max_steps=250`, `>2×` SFT and offline DPO's `23.3%`, McNemar `p = 3.1e-6`)** — including **`47.5%` Auto SR on never-seen open-vocabulary classes (`bed`, `toilet`)** and **`44.0%` Auto SR across multi-floor staircases**.
 
 ![v6 Iterative Online Step-DPO Progression](assets/figures/v6_iterative_progression.png)
 
 ## Headline Takeaways
-- **Breaking the Zero-Coordinate Bottleneck on a 3B Budget**: When GPS/PointGoal coordinates are removed, pure geometric frontier exploration drops from `81.1%` (PointGoal) to `15.0%` (ObjectNav), and zero-shot VLMs (`3B` and `7B`) stall at `0.0%` Autonomous SR. Two rounds of Failure-Targeted Iterative Online Step-DPO raise a merged 3B model (`7.09 GB` VRAM) to **`70.0%` Autonomous SR** (`45.8%` Auto SPL, `78.3%` Oracle SR, `50.3%` Soft-SPL) while cutting premature stopping from `36.7%` to **`11.7%`**.
-- **Strict Zero-Shot Transfer to Real 3D Scans (HM3D-v2, `N=120`)**: Evaluated without fine-tuning or HM3D-specific hacks across `35` real multi-room/multi-floor HM3D houses, `H7_online_dpo_r2` reaches **`35.0%` Auto SR (`16.7%` SPL, `50.0%` Oracle SR)** — beating SFT (`19.2%`) by **`+15.8 pp`**, matched offline DPO (`16.7%`) by **`+18.3 pp`**, no-replay ablation (`15.8%`) by **`+19.2 pp`**, and geometric frontier (`5.8%`) by **`6.0×`**. Notably, it retains open-vocabulary generalization on never-seen categories (`bed`: `35.0%`, `toilet`: `35.0%`; **`18.9%` SPL**) and climbs/descends stairs zero-shot on multi-floor episodes (**`28.0%` Auto SR / `40.0%` Oracle SR**).
-- **Online Failure Mining vs. Matched Offline DPO**: Under an identical `228`-pair preference budget, offline DPO on random teacher-state negatives (`O5`/`H5`) lags on ReplicaCAD (`45.0%` vs. `70.0%`) and *regresses* below SFT on real HM3D scans (`16.7%` vs. `19.2%`), whereas closed-loop online mining of real policy failures (`FP_STOP`, `FN_STOP`, `COLL_DETOUR`) drives large gains in both synthetic and real-scan domains.
-- **Cumulative Failure Replay Prevents Boundary Oscillation**: Removing Round-1 `FP_STOP` anchors (`O7a`/`H7a`) causes severe stopping-boundary forgetting on both ReplicaCAD (`Premature Stop = 75.0%`, `Auto SR = 21.7%`) and real HM3D scans (`Premature Stop = 74.2%`, `85.0%` on unseen open-vocab classes, `Auto SR = 15.8%`). Retaining cumulative `R1 ∪ R2` failure anchors eliminates oscillation in both domains.
+- **Breaking the Zero-Coordinate Bottleneck on a 3B Budget**: When GPS/PointGoal coordinates are removed, pure geometric frontier exploration drops from `81.1%` (PointGoal) to `15.0%` (ObjectNav), and zero-shot VLMs (`3B` and `7B`) stall at `0.0%` Autonomous SR. Two rounds of Failure-Targeted Iterative Online Step-DPO raise a merged 3B model (`7.09 GB` VRAM) to **`70.0%` Auto SR** (`95% CI [58.3%, 81.7%]`, `45.8%` Auto SPL, `78.3%` Oracle SR; **`68.33 ± 2.89%` Auto SR / `46.03 ± 0.92%` SPL across 3 random seeds**), significantly outperforming SFT (`31.7%`, `p = 3.4e-5`) and matched offline DPO (`45.0%`, `p = 0.0041`).
+- **Strict Zero-Shot Transfer to Real 3D Scans (HM3D-v2, `N=120`)**: Evaluated without fine-tuning or HM3D-specific modifications across `35` real multi-room/multi-floor HM3D houses, `H7_online_dpo_r2` achieves **`35.0%` Auto SR** at `max_steps=80` and scales to **`48.3%` Auto SR (`95% CI [39.2%, 57.5%]`, `18.8%` SPL, `58.3%` Oracle SR)** at `max_steps=250` with natural `"TV"` prompt alignment — more than **2×** both SFT (`23.3%`, `p = 3.1e-6`) and offline DPO (`23.3%`, `p = 3.1e-6`), with **0 fallback-only successes** under strict official Habitat viewpoint verification (`58/58` within `DTG ≤ 0.35m`). On never-seen open-vocabulary classes (`bed`, `toilet`) it reaches **`47.5%` Auto SR** (`p ≤ 0.035`), and on 25 cross-floor staircase episodes it reaches **`44.0%` Auto SR** (`p = 0.016`).
+- **Symmetric Mechanism Ablations (Over-Stopping vs. Under-Stopping Collapse)**: Removing Cumulative Failure Replay causes severe over-stopping catastrophic forgetting (`O7a`: `21.7%` Auto SR, `75.0%` PremStop, `p < 1e-8`; and **`3.3%` Auto SR / `96.7%` PremStop** when trained for the exact matched 64–68 gradient budget `O7a_matched_steps`). Conversely, removing the `0.1 × L_SFT` NLL anchor (`A1`) triggers DPO likelihood displacement and under-stopping collapse (`51.7%` Auto SR, `-18.3 pp`, `p = 0.043`, despite `86.7%` Oracle SR). Removing failure-type weighting (`A2`) yields a smaller `-1.7 pp` drop (`68.3%`).
 - **Single-GPU Training & Merged Deployment**: Pre-computing reference log-probabilities allows DPO training on a single GPU at **`8.09 GB` peak VRAM**, and merging adapters via `merge_and_unload()` eliminates PEFT runtime overhead (**`0.154 s/step` / `6.5 Hz` standalone on HM3D** at **`7.08 GB` VRAM** — `53.3%` less memory than 7B's `15.59 GB`).
 
 ---
@@ -56,9 +55,30 @@ A closed-loop indoor visual navigation framework in **Habitat-Sim** evaluating o
 ![Per-Category ObjectNav Gain](assets/figures/v6_category_gain.png)
 ![ObjectNav Qualitative Rollout](assets/figures/objectnav_qualitative_v5.png)
 
+### Component Ablations, 3-Seed Reproducibility & Statistical Significance (`v8`)
+
+#### Loss & Replay Component Ablation (ReplicaCAD, N=60)
+
+| Variant | Configuration | Auto SR (%) | Δ vs Full | Auto SPL (%) | Oracle SR (%) | Soft-SPL (%) | Final DTG (m) | PremStop (%) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **`O7_online_dpo_r2` (Full Ours)** | Replay + NLL (0.1) + Failure Weights | **70.0** | +0.0 pp | **45.8** | 78.3 | **50.3** | **1.62** | 11.7 |
+| `A2_uniform_weights` (w/o Weighting) | Replay + NLL (0.1), Uniform `w=1.0` | 68.3 | -1.7 pp | 44.9 | 76.7 | 49.7 | 1.77 | 11.7 |
+| `A1_no_nll_anchor` (w/o NLL Anchor) | Replay + Weights, `nll_coef=0.0` | 51.7 | **-18.3 pp** | 28.1 | **86.7** | 30.3 | 2.62 | 3.3 *(under-stop)* |
+| `O7a_r2_noreplay` (w/o Replay) | NLL (0.1) + Weights, No R1 Replay | 21.7 | **-48.3 pp** | 17.6 | 23.3 | 46.6 | 2.72 | **75.0** *(over-stop)* |
+| *`O7a_matched_steps` (Control)* | *No R1 Replay, matched `lr=1.5e-5` & 64/69 steps* | *3.3* | *-66.7 pp* | *3.3* | *5.0* | *29.2* | *3.89* | *96.7 (over-stop)* |
+
+#### 3-Seed Reproducibility (`seed = 42, 123, 2026`, ReplicaCAD, N=60)
+
+| Run | Auto SR (%) | Auto SPL (%) | Oracle SR (%) | Soft-SPL (%) | Final DTG (m) | Coll/ep | PremStop (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `O7_seed42` / `O7_seed123` / `O7_seed2026` | 70.0 / 70.0 / 65.0 | 45.8 / 45.3 / 47.1 | 78.3 / 75.0 / 76.7 | 50.3 / 50.9 / 53.8 | 1.62 / 1.83 / 1.64 | 11.28 / 10.72 / 11.27 | 11.7 / 11.7 / 11.7 |
+| **`Mean ± Std`** | **`68.33 ± 2.89`** | **`46.03 ± 0.92`** | **`76.67 ± 1.67`** | **`51.64 ± 1.87`** | **`1.70 ± 0.12`** | **`11.09 ± 0.32`** | **`11.67 ± 0.00`** |
+
+![v8 Ablation and 3-Seed Reproducibility](assets/figures/v8_ablation_and_multiseed.png)
+
 ---
 
-## Part 2: Zero-Shot Cross-Dataset Transfer to Real 3D Scans (ReplicaCAD → HM3D-v2, `v7`)
+## Part 2: Zero-Shot Cross-Dataset Transfer to Real 3D Scans (ReplicaCAD → HM3D-v2, `v7` + `v8`)
 
 To verify that Online Step-DPO + Cumulative Failure Replay learns generalizable visual navigation rather than overfitting to synthetic ReplicaCAD apartments, we evaluate the **exact ReplicaCAD-trained merged weights (`H4`/`H5`/`H7a`/`H7`) strictly zero-shot** — with zero fine-tuning and zero HM3D-specific modifications — on **120 fixed episodes** sampled deterministically (`seed=42`) from the official `objectnav_hm3d_v2` validation split across **35 real 3D-scanned HM3D houses** (`600` rollouts total):
 - **In-Taxonomy Overlapping 4 Classes (`80` episodes)**: `chair`→`chair`, `couch`→`sofa`, `plant`→`potted plant`, `tv_monitor`→`TV stand` (`20`/class).
@@ -99,6 +119,25 @@ To verify that Online Step-DPO + Cumulative Failure Replay learns generalizable 
 
 ![HM3D-v2 Zero-Shot Transfer Comparison](assets/figures/hm3d_transfer_comparison_v7.png)
 ![HM3D-v2 Per-Category Zero-Shot SR](assets/figures/hm3d_category_sr_v7.png)
+
+### Long-Horizon (`max_steps=250`) & Natural `"TV"` Prompt Alignment (`v8`, N=120)
+
+Relaxing the horizon from `80` to `250` steps (uniformly across all groups) and aligning `tv_monitor` from ReplicaCAD's `"TV stand"` to natural `"TV"` widens `H7_online_dpo_r2`'s lead over both SFT and offline DPO from `+15.8 pp` to **`+25.0 pp`** (`48.3%` vs. `23.3%`, **>2×** both baselines):
+
+| Subset | `H4` SFT (`250`) | `H5` Offline DPO (`250`) | **`H7` Online R2+Replay (`250`)** | `H7` Auto SPL / Oracle SR | `H7` vs `H4` / `H5` McNemar `p` |
+|---|---:|---:|---:|---:|---:|
+| **Overall (`N=120`)** | 23.3% `[15.8, 30.8]` | 23.3% `[15.8, 30.8]` | **48.3%** `[39.2, 57.5]` | **18.8% / 58.3%** | **`3.1e-6` / `3.1e-6`** |
+| **In-Taxonomy 4 (`N=80`)** | 23.8% `[15.0, 33.8]` | 22.5% `[13.8, 32.5]` | **48.8%** `[37.5, 60.0]` | **17.8% / 61.2%** | **`0.00018` / `0.000049`** |
+| **Open-Vocab 2: `bed`/`toilet` (`N=40`)** | 22.5% `[10.0, 35.0]` | 25.0% `[12.5, 40.0]` | **47.5%** `[32.5, 62.5]` | **20.6% / 52.5%** | **`0.0129` / `0.0352`** |
+| **Same-Floor (`N=95`)** | 25.3% | 25.3% | **49.5%** | **19.6% / 59.0%** | — |
+| **Cross-Floor (`N=25`)** | 16.0% `[4.0, 32.0]` | 16.0% `[4.0, 32.0]` | **44.0%** `[24.0, 64.0]` | **15.5% / 56.0%** | **`0.0156` / `0.0156`** |
+
+- **Step-Budget Scaling (`80 → 150 → 250`)**: `H7` scales from `35.8% → 45.0% → 48.3%` Auto SR (`48.3% → 55.0% → 58.3%` Oracle SR), while `H4` (`19.2% → 22.5% → 23.3%`) and `H5` (`17.5% → 22.5% → 23.3%`) plateau early.
+- **`"TV"` Prompt Alignment**: `H7` jumps **4×** on `tv_monitor` (`10.0% → 40.0%`, `50.0%` Oracle SR) and reaches `65.0%` on `chair`, `60.0%` on unseen `toilet`, `55.0%` on `couch`, `35.0%` on `plant`, and `35.0%` on unseen `bed`.
+- **Strict Official Viewpoint Audit** ([results/v8_strict_audit.json](results/v8_strict_audit.json)): **0 fallback-only successes** across all three models (`H4`: `28/28`, `H5`: `28/28`, `H7`: `58/58` strictly within official Habitat viewpoint `DTG ≤ 0.35m`).
+- **Paired Statistical Significance** ([results/v8_statistical_tests.csv](results/v8_statistical_tests.csv)): All 12 two-sided exact McNemar comparisons across ReplicaCAD (`O7` vs `O4`: `p=3.4e-5`; vs `O5`: `p=0.0041`; vs `O7a`: `p<1e-8`; vs `A1`: `p=0.0433`) and HM3D-v2 (table above) are significant at `p < 0.05`.
+
+![HM3D-v2 Horizon Scaling and TV Prompt Alignment](assets/figures/v8_hm3d_horizon_and_tv_fix.png)
 
 ---
 
@@ -141,7 +180,9 @@ We also benchmark the underlying physical-visual harness and `7B → 3B` LoRA tr
 
 ```text
 on-device-vlm-nav/
-├── assets/figures/                      # 300-DPI figures for HM3D-v2 (v7), ObjectNav (v5/v6) and PointGoal (v4)
+├── assets/figures/                      # 300-DPI figures for HM3D-v2 (v7/v8), ObjectNav (v5/v6/v8) and PointGoal (v4)
+│   ├── v8_hm3d_horizon_and_tv_fix.png
+│   ├── v8_ablation_and_multiseed.png
 │   ├── hm3d_transfer_comparison_v7.png
 │   ├── hm3d_category_sr_v7.png
 │   ├── v6_iterative_progression.png
@@ -155,8 +196,8 @@ on-device-vlm-nav/
 │   ├── noise_robustness_v4.png
 │   └── qualitative_trajectories_v4.png
 ├── configs/                             # Experiment config & scene_splits.json (45/15/30)
-├── results/                             # CSV tables, training/mining logs & full markdown reports (v4/v5/v6/v7)
-├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7 HM3D)
+├── results/                             # CSV/JSON tables, statistical tests, audit & full markdown reports (v4–v8)
+├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7/v8 HM3D & stats)
 ├── src/                                 # Simulator wrapper, physical harness, frontier memory, VLM & metrics
 │   ├── env_wrapper.py
 │   ├── harness.py
@@ -165,6 +206,8 @@ on-device-vlm-nav/
 │   ├── geom_baseline.py
 │   ├── vlm_agent.py
 │   └── metrics.py
+├── tests/                               # Lightweight core invariant unit tests (geometry, parser, DPO boundary, zero-leakage)
+│   └── test_core_invariants.py
 ├── LICENSE
 ├── README.md
 └── requirements.txt
@@ -174,9 +217,12 @@ on-device-vlm-nav/
 
 ## Quickstart & Reproduction
 
-All scripts resolve paths relative to the repository root (overridable via `NAV_PROJECT_ROOT`), expecting datasets under `./data` and pretrained HuggingFace checkpoints (`Qwen2.5-VL-3B-Instruct`, `Qwen2.5-VL-7B-Instruct`) under `./models`.
+**Tested Environment**: Python `3.9`, `torch 2.6.0+cu124`, `transformers 4.57.6`, `peft 0.17.1`, `habitat-sim 0.3.3` (headless CPU rendering `gpu_device_id=-1`). All scripts resolve paths relative to the repository root (overridable via `NAV_PROJECT_ROOT`), expecting datasets under `./data` and pretrained HuggingFace checkpoints (`Qwen2.5-VL-3B-Instruct`, `Qwen2.5-VL-7B-Instruct`) under `./models`.
 
 ```bash
+# 0. Verify core geometric, parser, DPO logprob boundary & zero-leakage invariants
+python3 tests/test_core_invariants.py
+
 # 1. Data & zero-leakage scene splits (ReplicaCAD v1.6)
 python scripts/download_data.py
 python scripts/make_splits.py
@@ -210,7 +256,7 @@ for g in O5_offline_dpo O6_online_dpo_r1 O7_online_dpo_r2; do
 done
 python scripts/make_v6_report_and_plots.py
 
-# 4. Zero-Shot Cross-Dataset Transfer on Real 3D Scans (HM3D-v2, v7)
+# 4. Zero-Shot Cross-Dataset Transfer on Real 3D Scans (HM3D-v2, v7 & v8)
 # Requires official hm3d_val_v0.2 scenes & objectnav_hm3d_v2 validation episodes under ./data
 python scripts/make_hm3d_splits_v7.py
 for g in H0_frontier_geom H4_sft_v5 H5_offline_dpo H7a_r2_noreplay H7_online_dpo_r2; do
@@ -218,6 +264,13 @@ for g in H0_frontier_geom H4_sft_v5 H5_offline_dpo H7a_r2_noreplay H7_online_dpo
 done
 python scripts/benchmark_clean_latency_v7.py
 python scripts/make_v7_report_and_plots.py
+
+# 5. Reviewer-Grade v8 Extensions (HM3D 250-step + 'TV' alignment, ablations, 3 seeds & statistical tests)
+for g in H4_sft_v5_250 H5_offline_dpo_250 H7_online_dpo_r2_250; do
+  python scripts/run_chunked_v8.py scripts/evaluate_hm3d_v8.py --group $g --gpu 0 --max_steps 250 --max_scenes 2
+done
+python scripts/make_v8_report_and_plots.py
+python scripts/compute_stats_v8.py
 ```
 
 ---
