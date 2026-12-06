@@ -1,0 +1,20 @@
+{
+  "B1_vlmnav_7b": {
+    "group": "B1_vlmnav_7b",
+    "warmup_steps": 5,
+    "timed_steps": 20,
+    "mean_step_latency_s": 0.1442,
+    "mean_model_latency_s": 0.1426,
+    "fps": 6.94,
+    "peak_vram_gb": 15.57
+  },
+  "B2_frontier_owlv2": {
+    "group": "B2_frontier_owlv2",
+    "warmup_steps": 5,
+    "timed_steps": 20,
+    "mean_step_latency_s": 0.0725,
+    "mean_model_latency_s": 0.0707,
+    "fps": 13.8,
+    "peak_vram_gb": 0.92
+  }
+}

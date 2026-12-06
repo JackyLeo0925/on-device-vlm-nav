@@ -12,7 +12,7 @@ A closed-loop indoor visual navigation framework in **Habitat-Sim** built around
 
 ## Headline Takeaways
 - **Breaking the Zero-Coordinate Bottleneck on a 3B Budget**: When GPS/PointGoal coordinates are removed, pure geometric frontier exploration drops from `81.1%` (PointGoal) to `15.0%` (ObjectNav), and zero-shot VLMs (`3B` and `7B`) stall at `0.0%` Autonomous SR. Two rounds of Failure-Targeted Iterative Online Step-DPO raise a merged 3B model (`7.09 GB` VRAM) to **`70.0%` Auto SR** (`95% CI [58.3%, 81.7%]`, `45.8%` Auto SPL, `78.3%` Oracle SR; **`68.33 ± 2.89%` Auto SR / `46.03 ± 0.92%` SPL across 3 random seeds**), significantly outperforming SFT (`31.7%`, `p = 3.4e-5`) and matched offline DPO (`45.0%`, `p = 0.0041`).
-- **Strict Zero-Shot Transfer to Real 3D Scans (HM3D-v2, `N=120`)**: Evaluated without fine-tuning or HM3D-specific modifications across `35` real multi-room/multi-floor HM3D houses, `H7_online_dpo_r2` achieves **`35.0%` Auto SR** at `max_steps=80` and scales to **`48.3%` Auto SR (`95% CI [39.2%, 57.5%]`, `18.8%` SPL, `58.3%` Oracle SR)** at `max_steps=250` with natural `"TV"` prompt alignment — more than **2×** both SFT (`23.3%`, `p = 3.1e-6`) and offline DPO (`23.3%`, `p = 3.1e-6`), with **0 fallback-only successes** under strict official Habitat viewpoint verification (`58/58` within `DTG ≤ 0.35m`). On never-seen open-vocabulary classes (`bed`, `toilet`) it reaches **`47.5%` Auto SR** (`p ≤ 0.035`), and on 25 cross-floor staircase episodes it reaches **`44.0%` Auto SR** (`p = 0.016`).
+- **Strict Zero-Shot Transfer to Real 3D Scans & External Baselines (HM3D-v2, `N=120`)**: Evaluated without fine-tuning or HM3D-specific modifications across `35` real multi-room/multi-floor HM3D houses, `H7_online_dpo_r2` achieves **`35.0%` Auto SR** at `max_steps=80` and scales to **`48.3%` Auto SR (`95% CI [39.2%, 57.5%]`, `18.8%` SPL, `58.3%` Oracle SR)** at `max_steps=250` with natural `"TV"` prompt alignment — more than **2×** SFT (`23.3%`, `p = 3.1e-6`) and offline DPO (`23.3%`, `p = 3.1e-6`), **`6.4×`** zero-shot **VLMnav-7B** (`7.5%`, `15.57 GB`, `p < 1e-10`), and **`4.5×`** modular **Frontier + OWLv2** (`10.8%`, `0.92 GB`, `p < 1e-10`), with **0 fallback-only successes** under strict official Habitat viewpoint verification (`58/58` within `DTG ≤ 0.35m`). On never-seen open-vocabulary classes (`bed`, `toilet`) it reaches **`47.5%` Auto SR** (`p ≤ 0.035`), and on 25 cross-floor staircase episodes it reaches **`44.0%` Auto SR** (`p ≤ 0.016`).
 - **Symmetric Mechanism Ablations (Over-Stopping vs. Under-Stopping Collapse)**: Removing Cumulative Failure Replay causes severe over-stopping catastrophic forgetting (`O7a`: `21.7%` Auto SR, `75.0%` PremStop, `p < 1e-8`; and **`3.3%` Auto SR / `96.7%` PremStop** when trained for the exact matched 64–68 gradient budget `O7a_matched_steps`). Conversely, removing the `0.1 × L_SFT` NLL anchor (`A1`) triggers DPO likelihood displacement and under-stopping collapse (`51.7%` Auto SR, `-18.3 pp`, `p = 0.043`, despite `86.7%` Oracle SR). Removing failure-type weighting (`A2`) yields a smaller `-1.7 pp` drop (`68.3%`).
 - **Single-GPU Training & Merged Deployment**: Pre-computing reference log-probabilities allows DPO training on a single GPU at **`8.09 GB` peak VRAM**, and merging adapters via `merge_and_unload()` eliminates PEFT runtime overhead (**`0.154 s/step` / `6.5 Hz` standalone on HM3D** at **`7.08 GB` VRAM** — `53.3%` less memory than 7B's `15.59 GB`).
 
@@ -139,6 +139,25 @@ Relaxing the horizon from `80` to `250` steps (uniformly across all groups) and 
 
 ![HM3D-v2 Horizon Scaling and TV Prompt Alignment](assets/figures/v8_hm3d_horizon_and_tv_fix.png)
 
+### External Open-Source Baselines Head-to-Head (`v9`, N=120, `max_steps=250`)
+
+Under the exact same 120 HM3D-v2 episodes, `max_steps=250`, `"TV"` prompt alignment, and strict official Habitat viewpoint criterion (`DTG ≤ 0.35m`), we benchmark two distinct external paradigms alongside our 3B models:
+1. **`B1_vlmnav_7b`** (*VLMnav visual-action-marker zero-shot paradigm* on `Qwen2.5-VL-7B-Instruct`, `15.57 GB` VRAM): projects numbered navigable floor waypoints onto RGB and prompts the 7B VLM directly.
+2. **`B2_frontier_owlv2`** (*Modular CoW/FBE-Detector paradigm*, `0.92 GB` VRAM): combines the exact same `FrontierMemory` with `google/owlv2-base-patch16-ensemble` (`score ≥ 0.25` fixed threshold, depth-median `≤ 1.2m` stop & bearing-guided approach).
+
+| Group | Paradigm | Overall Auto SR [95% CI] | Auto SPL | Oracle SR | In-Tax (80) | Open-Vocab (40) | Cross-Floor (25) | Clean Lat (s) | FPS | VRAM (GB) | `H7` vs Group `p` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `B1_vlmnav_7b` | Zero-shot 7B VLMnav | 7.5% `[3.3, 12.5]` | 3.4% | 35.0% | 5.0% | 12.5% | 0.0% | 0.1442 | 6.9 | 15.57 | `< 1e-10` |
+| `B2_frontier_owlv2` | Modular Frontier + OWLv2 | 10.8% `[5.8, 16.7]` | 7.1% | 13.3% | 11.2% | 10.0% | 4.0% | **0.0725** | **13.8** | **0.92** | `< 1e-10` |
+| `H4_sft_v5_250` | 3B SFT (merged) | 23.3% `[15.8, 30.8]` | 11.2% | 30.0% | 23.8% | 22.5% | 16.0% | 0.1440 | 6.9 | 7.08 | `3.1e-6` |
+| `H5_offline_dpo_250` | 3B Offline DPO (merged) | 23.3% `[15.8, 30.8]` | 10.1% | 30.8% | 22.5% | 25.0% | 16.0% | 0.1563 | 6.4 | 7.08 | `3.1e-6` |
+| **`H7_online_dpo_r2_250`** | **3B Online Step-DPO R2+Replay** | **48.3%** `[39.2, 57.5]` | **18.8%** | **58.3%** | **48.8%** | **47.5%** | **44.0%** | 0.1541 | 6.5 | 7.08 | — |
+
+> *Why both external paradigms hit opposite bottlenecks*: `B1_vlmnav_7b` reaches `35.0%` Oracle SR (even scoring `25.0%` on unseen `bed`) but suffers severe zero-shot under-stopping (`3.3%` PremStop → `7.5%` Auto SR, `29.7` coll/ep at `15.57 GB`). `B2_frontier_owlv2` is fast and lightweight (`13.8 Hz`, `0.92 GB`) with high stopping conversion (`13/16` reached), but pure geometric frontier lacks semantic room-search priors (`13.3%` Oracle SR, `4.0%` cross-floor). `H7 (3B)` resolves both simultaneously at `7.08 GB` VRAM (`p < 0.002` across all 5 subsets; full details in [results/report_v9.md](results/report_v9.md)).
+
+![v9 External Baselines HM3D-v2 Comparison](assets/figures/v9_external_baselines_hm3d.png)
+![v9 On-Device VRAM and Latency Pareto Frontier](assets/figures/v9_pareto_vram_latency.png)
+
 ---
 
 ## Part 3: PointGoal Navigation & Depth-Noise Robustness (`v4`)
@@ -180,7 +199,9 @@ We also benchmark the underlying physical-visual harness and `7B → 3B` LoRA tr
 
 ```text
 on-device-vlm-nav/
-├── assets/figures/                      # 300-DPI figures for HM3D-v2 (v7/v8), ObjectNav (v5/v6/v8) and PointGoal (v4)
+├── assets/figures/                      # 300-DPI figures for External Baselines (v9), HM3D-v2 (v7/v8), ObjectNav (v5/v6/v8) & PointGoal (v4)
+│   ├── v9_external_baselines_hm3d.png
+│   ├── v9_pareto_vram_latency.png
 │   ├── v8_hm3d_horizon_and_tv_fix.png
 │   ├── v8_ablation_and_multiseed.png
 │   ├── hm3d_transfer_comparison_v7.png
@@ -196,8 +217,8 @@ on-device-vlm-nav/
 │   ├── noise_robustness_v4.png
 │   └── qualitative_trajectories_v4.png
 ├── configs/                             # Experiment config & scene_splits.json (45/15/30)
-├── results/                             # CSV/JSON tables, statistical tests, audit & full markdown reports (v4–v8)
-├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7/v8 HM3D & stats)
+├── results/                             # CSV/JSON tables, statistical tests, audit & full markdown reports (v4–v9)
+├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7–v9 HM3D & baselines)
 ├── src/                                 # Simulator wrapper, physical harness, frontier memory, VLM & metrics
 │   ├── env_wrapper.py
 │   ├── harness.py
@@ -271,6 +292,13 @@ for g in H4_sft_v5_250 H5_offline_dpo_250 H7_online_dpo_r2_250; do
 done
 python scripts/make_v8_report_and_plots.py
 python scripts/compute_stats_v8.py
+
+# 6. External Open-Source Baselines Head-to-Head on HM3D-v2 (v9: VLMnav-7B & Frontier+OWLv2)
+python scripts/download_owlv2_v9.py
+python scripts/run_chunked_v8.py scripts/evaluate_v9_baselines.py --group B1_vlmnav_7b --gpu 0 --max_steps 250 --max_scenes 2
+python scripts/run_chunked_v8.py scripts/evaluate_v9_baselines.py --group B2_frontier_owlv2 --gpu 0 --max_steps 250 --max_scenes 4
+python scripts/benchmark_clean_latency_v9.py
+python scripts/make_v9_report_and_plots.py
 ```
 
 ---

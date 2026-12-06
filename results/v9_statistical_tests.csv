@@ -1,0 +1,11 @@
+Subset,Comparison,N,H7_SR_pct,Baseline_SR_pct,Delta_pp,n10_H7_only,n01_Base_only,McNemar_exact_p,Significant_005
+Overall,H7 (3B Ours) vs B1 (VLMnav-7B),120,48.33,7.5,40.83,51,2,0.0,True
+Overall,H7 (3B Ours) vs B2 (Frontier-OWLv2),120,48.33,10.83,37.5,48,3,0.0,True
+In-Taxonomy (4),H7 (3B Ours) vs B1 (VLMnav-7B),80,48.75,5.0,43.75,36,1,0.0,True
+In-Taxonomy (4),H7 (3B Ours) vs B2 (Frontier-OWLv2),80,48.75,11.25,37.5,32,2,0.0,True
+Open-Vocab (2),H7 (3B Ours) vs B1 (VLMnav-7B),40,47.5,12.5,35.0,15,1,0.000519,True
+Open-Vocab (2),H7 (3B Ours) vs B2 (Frontier-OWLv2),40,47.5,10.0,37.5,16,1,0.000275,True
+Same-Floor,H7 (3B Ours) vs B1 (VLMnav-7B),95,49.47,9.47,40.0,40,2,0.0,True
+Same-Floor,H7 (3B Ours) vs B2 (Frontier-OWLv2),95,49.47,12.63,36.84,38,3,0.0,True
+Cross-Floor,H7 (3B Ours) vs B1 (VLMnav-7B),25,44.0,0.0,44.0,11,0,0.000977,True
+Cross-Floor,H7 (3B Ours) vs B2 (Frontier-OWLv2),25,44.0,4.0,40.0,10,0,0.001953,True
