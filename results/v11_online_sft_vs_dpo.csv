@@ -1,0 +1,6 @@
+Group,Description,Auto_SR_pct,Auto_SPL_pct,Oracle_SR_pct,Soft_SPL_pct,Final_DTG_m,Collisions_per_ep,Premature_Stop_pct
+O7_online_dpo_r2,Online Step-DPO + Replay + NLL (Ours),70.0,45.77,78.33,50.3,1.623,11.283,11.67
+S1_online_sft_cum,Online SFT (DAgger) on R1 U R2 Replay (y_chosen only),61.67,46.36,66.67,55.81,1.784,8.717,21.67
+S2_online_sft_r2_noreplay,Online SFT (DAgger) on R2-only (No Replay),25.0,17.88,26.67,47.28,2.201,5.1,70.0
+O7a_matched_steps,"Online Step-DPO on R2-only (No Replay, matched lr=1.5e-5)",3.33,3.33,5.0,29.2,3.889,0.617,96.67
+O7a_r2_noreplay_v6,"Online Step-DPO on R2-only (No Replay, v6 lr=3e-5)",21.67,17.65,23.33,46.57,2.719,3.967,75.0

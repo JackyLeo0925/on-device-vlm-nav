@@ -1,0 +1,31 @@
+{
+  "sample_size": 100,
+  "seed": 42,
+  "source_file": "results/v6_online_dpo/r2_replay_train_dpo.jsonl",
+  "overall": {
+    "strictly_clean_pct": 80.0,
+    "boundary_ambiguous_pct": 20.0,
+    "conflict_or_invalid_pct": 0.0,
+    "valid_non_conflicting_pct": 100.0
+  },
+  "by_failure_type": {
+    "FN_STOP": {
+      "total": 19,
+      "clean_valid": 17,
+      "boundary_ambiguous": 2,
+      "conflict_or_invalid": 0
+    },
+    "COLL_DETOUR": {
+      "total": 57,
+      "clean_valid": 51,
+      "boundary_ambiguous": 6,
+      "conflict_or_invalid": 0
+    },
+    "FP_STOP": {
+      "total": 24,
+      "clean_valid": 12,
+      "boundary_ambiguous": 12,
+      "conflict_or_invalid": 0
+    }
+  }
+}

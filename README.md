@@ -15,6 +15,7 @@ A closed-loop indoor visual navigation framework in **Habitat-Sim** built around
 - **Strict Zero-Shot Transfer to Real 3D Scans & External Baselines (HM3D-v2, `N=120`)**: Evaluated without fine-tuning or HM3D-specific modifications across `35` real multi-room/multi-floor HM3D houses, `H7_online_dpo_r2` achieves **`35.0%` Auto SR** at `max_steps=80` and scales to **`48.3%` Auto SR (`95% CI [39.2%, 57.5%]`, `18.8%` SPL, `58.3%` Oracle SR)** at `max_steps=250` with natural `"TV"` prompt alignment — more than **2×** SFT (`23.3%`, `p = 3.1e-6`) and offline DPO (`23.3%`, `p = 3.1e-6`), **`6.4×`** zero-shot **VLMnav-7B** (`7.5%`, `15.57 GB`, `p < 1e-10`), and **`4.5×`** modular **Frontier + OWLv2** (`10.8%`, `0.92 GB`, `p < 1e-10`), with **0 fallback-only successes** under strict official Habitat viewpoint verification (`58/58` within `DTG ≤ 0.35m`). On never-seen open-vocabulary classes (`bed`, `toilet`) it reaches **`47.5%` Auto SR** (`p ≤ 0.035`), and on 25 cross-floor staircase episodes it reaches **`44.0%` Auto SR** (`p ≤ 0.016`).
 - **Symmetric Mechanism Ablations (Over-Stopping vs. Under-Stopping Collapse)**: Removing Cumulative Failure Replay causes severe over-stopping catastrophic forgetting (`O7a`: `21.7%` Auto SR, `75.0%` PremStop, `p < 1e-8`; and **`3.3%` Auto SR / `96.7%` PremStop** when trained for the exact matched 64–68 gradient budget `O7a_matched_steps`). Conversely, removing the `0.1 × L_SFT` NLL anchor (`A1`) triggers DPO likelihood displacement and under-stopping collapse (`51.7%` Auto SR, `-18.3 pp`, `p = 0.043`, despite `86.7%` Oracle SR). Removing failure-type weighting (`A2`) yields a smaller `-1.7 pp` drop (`68.3%`).
 - **Direct Mechanism Proof & House-Level Statistical Rigor (`v10`)**: Probing exact $P(\text{STOP}\mid x)$ across **720 stratified fixed closed-loop states** (`6` distance bins × `120` states) directly confirms bidirectional instability: removing Replay (`O7a`) shifts $P(\text{STOP})$ upward across all non-goal distances (`2.4×` at `>2.0m`: `0.070 → 0.170`), whereas removing the NLL anchor (`A1`) collapses true-stop $P(\text{STOP})$ by `-46.8%` (`0.265 → 0.141`, Probe Recall `12.5%`); Full `O7` achieves the best reliability calibration (`ECE = 0.0638` vs. SFT `0.1010`) and highest closed-loop STOP F1 (`87.5%`). Across all **35 real HM3D houses**, `H7`'s House-Level Cluster 95% CI is **`[39.8%, 56.6%]`** (non-overlapping with every baseline), LOHO robustness spans **`[46.09%, 49.57%]`**, per-house Win/Tie/Loss is **`18/17/0`** vs. SFT (`Wilcoxon p = 8e-6`) and **`26/9/0`** vs. VLMnav-7B (`p < 1e-6`), and **7/7 Primary Confirmatory tests** pass Holm-Bonferroni correction (`p_holm ≤ 0.0041`, Cohen's `h = 0.51–1.01`).
+- **5-Seed Systemic Stability & Deep Mechanism Ablations (`v11`)**: Across **5 random seeds** (`42, 123, 2026, 7, 999`), Full `O7` averages **`73.00 ± 6.71%` Auto SR** (`49.04 ± 4.31%` SPL, `10.33 ± 1.83%` PremStop), systematically outperforming `A1` w/o Chosen-Action NLL (`59.33 ± 6.41%`, `2.67%` PremStop, paired `t = 7.09, p = 0.0021`) and `O7a` w/o Replay (`6.00 ± 2.53%`, `93.33%` PremStop, paired `t = 27.47, p = 1.0e-5`). On identical `R1 ∪ R2` data, contrastive Online Step-DPO beats pure **Online SFT (DAgger)** (`70.0%` vs. `61.7%`, halving PremStop `21.7% → 11.7%`), beats **Reference-KL regularization** (`70.0%` at `λ_NLL=0.1` and **`80.0%`** at `λ_NLL=0.2` vs. `63.3%` Ref-KL), and beats all alternative 270-pair replay policies (`0.0%` FN-only, `50.0%` random offline, `53.3%` FP-only, `61.7%` 1:1:1 balanced).
 - **Single-GPU Training & Merged Deployment**: Pre-computing reference log-probabilities allows DPO training on a single GPU at **`8.09 GB` peak VRAM**, and merging adapters via `merge_and_unload()` eliminates PEFT runtime overhead (**`0.154 s/step` / `6.5 Hz` standalone on HM3D** at **`7.08 GB` VRAM** — `53.3%` less memory than 7B's `15.59 GB`).
 
 ---
@@ -182,6 +183,24 @@ Under the exact same 120 HM3D-v2 episodes, `max_steps=250`, `"TV"` prompt alignm
 - **Per-House Win / Tie / Loss (35 Houses) & LOHO**: `H7` beats `H4` **`18/17/0`** (`Wilcoxon p = 8e-6`), `H5` **`19/15/1`** (`p = 6e-6`), `B1` **`26/9/0`** (`p < 1e-6`), `B2` **`25/9/1`** (`p < 1e-6`). Leave-One-House-Out Auto SR remains tightly within **`[46.09%, 49.57%]`**.
 - **Holm-Bonferroni Primary Confirmatory Family (7/7 Significant)**: HM3D `H7` vs. `H4`/`H5` (`p_holm = 0.000012`, `h = 0.529`), `H7` vs. `B1`/`B2` (`p_holm < 1e-6`, `h = 0.983/0.867`), ReplicaCAD `O7` vs. `O4`/`O5`/`O7a` (`p_holm = 0.000068 / 0.004077 / < 1e-6`, `h = 0.512–1.014`). Full 16-row Primary + Secondary table in [results/report_v10_mechanism.md](results/report_v10_mechanism.md).
 
+### Deep Mechanism Ablations & 5-Seed Systemic Stability (`v11`, ReplicaCAD N=60)
+
+- **Online Step-DPO vs. Online SFT (DAgger)**: On identical `R1 ∪ R2` failure states (`270` pairs, `seed=42`), contrastive `O7` (`70.0%` Auto SR, `11.7%` PremStop) beats pure supervised `S1_online_sft_cum` (`61.7%` Auto SR, `21.7%` PremStop) by **`+8.3 pp`** while halving premature stopping; removing replay under Online SFT (`S2_online_sft_r2_noreplay`) likewise triggers over-stopping collapse (`25.0%` Auto SR, `70.0%` PremStop).
+- **Replay Strategy Ablation (Fixed `270` Pairs / `68` Steps)**: Cumulative Failure Replay (`O7`: **`70.0%`**) outperforms 1:1:1 class-balanced replay (`R4`: `61.7%`), R1 `FP_STOP`-only replay (`R2`: `53.3%`), random offline experience replay (`R1`: `50.0%`), no replay (`O7a`: `3.3%`), and R1 `FN_STOP`-only replay (`R3`: **`0.0%` Auto SR / `100.0%` PremStop**).
+- **Chosen-Action NLL Sweep vs. Reference-KL Regularization**: Sweeping `λ_NLL ∈ {0.0, 0.01, 0.05, 0.10, 0.20, 0.50}` yields `[51.7%, 56.7%, 55.0%, 70.0%, 80.0%, 78.3%]` Auto SR (peaking at **`80.0%` Auto SR / `51.2%` SPL** at `λ_NLL=0.20` and `78.3%` / `53.3%` SPL at `λ_NLL=0.50`), outperforming traditional Reference-KL regularization (`K1`, `λ_KL=0.10`: `63.3%` Auto SR).
+- **5-Seed Systemic Stability (`seeds = 42, 123, 2026, 7, 999`)**:
+
+| Arm | Auto SR (`Mean ± Std`) | Auto SPL (`Mean ± Std`) | Oracle SR (`Mean ± Std`) | PremStop (`Mean ± Std`) | Paired `t`-test vs. `O7` |
+|---|---:|---:|---:|---:|---:|
+| **`O7_Full` (Ours)** | **`73.00 ± 6.71%`** | **`49.04 ± 4.31%`** | `80.00 ± 5.27%` | `10.33 ± 1.83%` | — |
+| `A1_NoNLL` *(w/o NLL)* | `59.33 ± 6.41%` | `35.26 ± 5.01%` | **`84.67 ± 2.74%`** | **`2.67 ± 1.90%`** | `t = 7.09, p = 0.0021` |
+| `O7a_NoReplay` *(w/o Replay)* | `6.00 ± 2.53%` | `5.34 ± 1.86%` | `7.67 ± 2.53%` | **`93.33 ± 3.54%`** | `t = 27.47, p = 1.0e-5` |
+
+- **100-Pair Counterfactual Label Quality Audit** ([results/v11_label_quality_audit.json](results/v11_label_quality_audit.json)): `100.0%` valid non-conflicting (`0.0%` hard conflicts), `80.0%` strictly clean, and `20.0%` near-boundary (`0.35–0.60m` success edge). Full tables in [results/report_v11_ablations.md](results/report_v11_ablations.md).
+
+![v11 Mechanism Ablations](assets/figures/v11_mechanism_ablations.png)
+![v11 5-Seed Systemic Stability](assets/figures/v11_5seed_systemic_collapse.png)
+
 ---
 
 ## Part 3: PointGoal Navigation & Depth-Noise Robustness (`v4`)
@@ -223,7 +242,9 @@ We also benchmark the underlying physical-visual harness and `7B → 3B` LoRA tr
 
 ```text
 on-device-vlm-nav/
-├── assets/figures/                      # 300-DPI figures for Mechanism (v10), Baselines (v9), HM3D (v7/v8), ObjectNav (v5/v6/v8) & PointGoal (v4)
+├── assets/figures/                      # 300-DPI figures (v11 ablations/5-seed, v10 probes, v9 baselines, v7/v8 HM3D, v4–v6)
+│   ├── v11_mechanism_ablations.png
+│   ├── v11_5seed_systemic_collapse.png
 │   ├── v10_stop_prob_vs_distance.png
 │   ├── v10_stop_calibration_prf.png
 │   ├── v10_round_transition.png
@@ -244,8 +265,8 @@ on-device-vlm-nav/
 │   ├── noise_robustness_v4.png
 │   └── qualitative_trajectories_v4.png
 ├── configs/                             # Experiment config & scene_splits.json (45/15/30)
-├── results/                             # CSV/JSON tables, statistical tests, mechanism probes & markdown reports (v4–v10)
-├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7–v10 HM3D, baselines & probes)
+├── results/                             # CSV/JSON tables, statistical tests, mechanism probes & markdown reports (v4–v11)
+├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7–v11 HM3D, baselines & ablations)
 ├── src/                                 # Simulator wrapper, physical harness, frontier memory, VLM & metrics
 │   ├── env_wrapper.py
 │   ├── harness.py
@@ -334,6 +355,11 @@ python scripts/collect_probe_states_v10.py --mode collect --source O7_online_dpo
 python scripts/collect_probe_states_v10.py --mode finalize --target_per_bin 120
 python scripts/run_probe_inference_v10.py --models O4_sft_v5 O5_offline_dpo O6_online_dpo_r1 O7_online_dpo_r2 O7a_r2_noreplay A1_no_nll_anchor --gpu 0
 python scripts/make_v10_report_and_plots.py
+
+# 8. Deep Mechanism Ablations (Online SFT vs DPO, Replay Strategies, NLL vs Ref-KL & 5-Seed Suite, v11)
+python scripts/prepare_v11_data_and_audit.py
+python scripts/run_v11_queue.py --gpu 0 --exps S1_online_sft_cum S2_online_sft_r2_noreplay R1_random_replay R2_fp_only_replay R3_fn_only_replay R4_balanced_replay N1_nll_001 N2_nll_005 N3_nll_020 N4_nll_050 K1_ref_kl_reg O7_seed7 O7_seed999 O7a_seed123 O7a_seed2026 O7a_seed7 O7a_seed999 A1_seed123 A1_seed2026 A1_seed7 A1_seed999
+python scripts/make_v11_report_and_plots.py
 ```
 
 ---

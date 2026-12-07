@@ -1,0 +1,8 @@
+Group,Description,Auto_SR_pct,Auto_SPL_pct,Oracle_SR_pct,Soft_SPL_pct,Final_DTG_m,Collisions_per_ep,Premature_Stop_pct
+A1_nll_0.00,Pure DPO (lambda_NLL = 0.00),51.67,28.11,86.67,30.26,2.625,15.967,3.33
+N1_nll_0.01,DPO + Chosen-Action NLL (lambda_NLL = 0.01),56.67,37.92,71.67,41.67,2.66,15.067,10.0
+N2_nll_0.05,DPO + Chosen-Action NLL (lambda_NLL = 0.05),55.0,37.28,70.0,43.76,2.295,15.567,15.0
+O7_nll_0.10,"DPO + Chosen-Action NLL (lambda_NLL = 0.10, Ours)",70.0,45.77,78.33,50.3,1.623,11.283,11.67
+N3_nll_0.20,DPO + Chosen-Action NLL (lambda_NLL = 0.20),80.0,51.21,81.67,55.69,1.171,6.717,10.0
+N4_nll_0.50,DPO + Chosen-Action NLL (lambda_NLL = 0.50),78.33,53.29,83.33,56.75,1.156,5.95,11.67
+K1_ref_kl_0.10,"DPO + Reference-KL Reg (lambda_KL = 0.10, no NLL)",63.33,41.74,75.0,45.13,2.306,14.85,8.33
