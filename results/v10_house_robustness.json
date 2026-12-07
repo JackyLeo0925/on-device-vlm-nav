@@ -1,0 +1,43 @@
+{
+  "n_houses": 35,
+  "n_episodes": 120,
+  "h7_overall_sr_pct": 48.33,
+  "loho_min_sr_pct": 46.09,
+  "loho_min_dropped_house": "svBbv1Pavdk.basis.glb",
+  "loho_max_sr_pct": 49.57,
+  "loho_max_dropped_house": "Dd4bFSTQ8gi.basis.glb",
+  "house_win_tie_loss": {
+    "H4_sft_v5_250": {
+      "houses_win": 18,
+      "houses_tie": 17,
+      "houses_loss": 0,
+      "mean_house_sr_diff_pp": 22.48,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p": 8e-06
+    },
+    "H5_offline_dpo_250": {
+      "houses_win": 19,
+      "houses_tie": 15,
+      "houses_loss": 1,
+      "mean_house_sr_diff_pp": 22.9,
+      "wilcoxon_stat": 2.0,
+      "wilcoxon_p": 6e-06
+    },
+    "B1_vlmnav_7b": {
+      "houses_win": 26,
+      "houses_tie": 9,
+      "houses_loss": 0,
+      "mean_house_sr_diff_pp": 36.67,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p": 0.0
+    },
+    "B2_frontier_owlv2": {
+      "houses_win": 25,
+      "houses_tie": 9,
+      "houses_loss": 1,
+      "mean_house_sr_diff_pp": 33.48,
+      "wilcoxon_stat": 1.0,
+      "wilcoxon_p": 0.0
+    }
+  }
+}

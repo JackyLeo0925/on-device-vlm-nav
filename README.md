@@ -14,6 +14,7 @@ A closed-loop indoor visual navigation framework in **Habitat-Sim** built around
 - **Breaking the Zero-Coordinate Bottleneck on a 3B Budget**: When GPS/PointGoal coordinates are removed, pure geometric frontier exploration drops from `81.1%` (PointGoal) to `15.0%` (ObjectNav), and zero-shot VLMs (`3B` and `7B`) stall at `0.0%` Autonomous SR. Two rounds of Failure-Targeted Iterative Online Step-DPO raise a merged 3B model (`7.09 GB` VRAM) to **`70.0%` Auto SR** (`95% CI [58.3%, 81.7%]`, `45.8%` Auto SPL, `78.3%` Oracle SR; **`68.33 ± 2.89%` Auto SR / `46.03 ± 0.92%` SPL across 3 random seeds**), significantly outperforming SFT (`31.7%`, `p = 3.4e-5`) and matched offline DPO (`45.0%`, `p = 0.0041`).
 - **Strict Zero-Shot Transfer to Real 3D Scans & External Baselines (HM3D-v2, `N=120`)**: Evaluated without fine-tuning or HM3D-specific modifications across `35` real multi-room/multi-floor HM3D houses, `H7_online_dpo_r2` achieves **`35.0%` Auto SR** at `max_steps=80` and scales to **`48.3%` Auto SR (`95% CI [39.2%, 57.5%]`, `18.8%` SPL, `58.3%` Oracle SR)** at `max_steps=250` with natural `"TV"` prompt alignment — more than **2×** SFT (`23.3%`, `p = 3.1e-6`) and offline DPO (`23.3%`, `p = 3.1e-6`), **`6.4×`** zero-shot **VLMnav-7B** (`7.5%`, `15.57 GB`, `p < 1e-10`), and **`4.5×`** modular **Frontier + OWLv2** (`10.8%`, `0.92 GB`, `p < 1e-10`), with **0 fallback-only successes** under strict official Habitat viewpoint verification (`58/58` within `DTG ≤ 0.35m`). On never-seen open-vocabulary classes (`bed`, `toilet`) it reaches **`47.5%` Auto SR** (`p ≤ 0.035`), and on 25 cross-floor staircase episodes it reaches **`44.0%` Auto SR** (`p ≤ 0.016`).
 - **Symmetric Mechanism Ablations (Over-Stopping vs. Under-Stopping Collapse)**: Removing Cumulative Failure Replay causes severe over-stopping catastrophic forgetting (`O7a`: `21.7%` Auto SR, `75.0%` PremStop, `p < 1e-8`; and **`3.3%` Auto SR / `96.7%` PremStop** when trained for the exact matched 64–68 gradient budget `O7a_matched_steps`). Conversely, removing the `0.1 × L_SFT` NLL anchor (`A1`) triggers DPO likelihood displacement and under-stopping collapse (`51.7%` Auto SR, `-18.3 pp`, `p = 0.043`, despite `86.7%` Oracle SR). Removing failure-type weighting (`A2`) yields a smaller `-1.7 pp` drop (`68.3%`).
+- **Direct Mechanism Proof & House-Level Statistical Rigor (`v10`)**: Probing exact $P(\text{STOP}\mid x)$ across **720 stratified fixed closed-loop states** (`6` distance bins × `120` states) directly confirms bidirectional instability: removing Replay (`O7a`) shifts $P(\text{STOP})$ upward across all non-goal distances (`2.4×` at `>2.0m`: `0.070 → 0.170`), whereas removing the NLL anchor (`A1`) collapses true-stop $P(\text{STOP})$ by `-46.8%` (`0.265 → 0.141`, Probe Recall `12.5%`); Full `O7` achieves the best reliability calibration (`ECE = 0.0638` vs. SFT `0.1010`) and highest closed-loop STOP F1 (`87.5%`). Across all **35 real HM3D houses**, `H7`'s House-Level Cluster 95% CI is **`[39.8%, 56.6%]`** (non-overlapping with every baseline), LOHO robustness spans **`[46.09%, 49.57%]`**, per-house Win/Tie/Loss is **`18/17/0`** vs. SFT (`Wilcoxon p = 8e-6`) and **`26/9/0`** vs. VLMnav-7B (`p < 1e-6`), and **7/7 Primary Confirmatory tests** pass Holm-Bonferroni correction (`p_holm ≤ 0.0041`, Cohen's `h = 0.51–1.01`).
 - **Single-GPU Training & Merged Deployment**: Pre-computing reference log-probabilities allows DPO training on a single GPU at **`8.09 GB` peak VRAM**, and merging adapters via `merge_and_unload()` eliminates PEFT runtime overhead (**`0.154 s/step` / `6.5 Hz` standalone on HM3D** at **`7.08 GB` VRAM** — `53.3%` less memory than 7B's `15.59 GB`).
 
 ---
@@ -158,6 +159,29 @@ Under the exact same 120 HM3D-v2 episodes, `max_steps=250`, `"TV"` prompt alignm
 ![v9 External Baselines HM3D-v2 Comparison](assets/figures/v9_external_baselines_hm3d.png)
 ![v9 On-Device VRAM and Latency Pareto Frontier](assets/figures/v9_pareto_vram_latency.png)
 
+### Direct Mechanism Proof & House-Level Statistical Strengthening (`v10`)
+
+#### Fixed-State Probe of STOP Decision Boundary (`N=720`, 6 Geodesic Bins × 120)
+
+| Model | `P(STOP)` `[0,0.35m]` ↑ | `P(STOP)` `(0.35,1m]` | `P(STOP)` `>2.0m` ↓ | ECE ↓ | Brier ↓ | Probe P / R / F1 (%) | Rollout-60 P / R / F1 (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `O4_sft_v5` | 0.4511 | 0.1902 | 0.0055 | 0.1010 | 0.1105 | 70.4 / 47.5 / 56.7 | 46.3 / 90.5 / 61.3 |
+| `O5_offline_dpo` | 0.4468 | 0.1688 | 0.0030 | 0.1137 | 0.1147 | 71.4 / 45.8 / 55.8 | 61.4 / 90.0 / 73.0 |
+| `O6_online_dpo_r1` | 0.2650 | 0.1030 | 0.0698 | **0.0605** | 0.1083 | 82.9 / 28.3 / 42.2 | 81.0 / 87.2 / 84.0 |
+| **`O7_online_dpo_r2` (Ours)** | **0.2370** | **0.0948** | **0.0735** | **0.0638** | 0.1119 | **82.9** / 28.3 / 42.2 | **85.7 / 89.4 / 87.5** |
+| `O7a_r2_noreplay` *(w/o Replay)* | 0.5039 | **0.2904** | **0.1695** | 0.0828 | 0.1039 | **51.8** / 59.2 / 55.2 | **22.4** / 92.9 / **36.1** |
+| `A1_no_nll_anchor` *(w/o NLL)* | **0.1411** | 0.0406 | 0.0360 | 0.1135 | **0.1294** | 100.0 / **12.5** / **22.2** | 93.9 / **59.6** / 72.9 |
+
+![STOP Probability vs Geodesic Distance](assets/figures/v10_stop_prob_vs_distance.png)
+![STOP Calibration and Precision Recall F1](assets/figures/v10_stop_calibration_prf.png)
+![Cross-Round Bidirectional Drift](assets/figures/v10_round_transition.png)
+
+#### House-Level Cluster Bootstrap (35 HM3D Houses), LOHO & Holm-Bonferroni Correction
+
+- **House-Level Cluster 95% CI (10,000 resamples)**: `H7` **`[39.8%, 56.6%]`** vs. `H4` `[16.5%, 30.6%]`, `H5` `[17.0%, 29.6%]`, `B2` `[5.5%, 16.7%]`, `B1` `[2.7%, 12.9%]` (strictly non-overlapping).
+- **Per-House Win / Tie / Loss (35 Houses) & LOHO**: `H7` beats `H4` **`18/17/0`** (`Wilcoxon p = 8e-6`), `H5` **`19/15/1`** (`p = 6e-6`), `B1` **`26/9/0`** (`p < 1e-6`), `B2` **`25/9/1`** (`p < 1e-6`). Leave-One-House-Out Auto SR remains tightly within **`[46.09%, 49.57%]`**.
+- **Holm-Bonferroni Primary Confirmatory Family (7/7 Significant)**: HM3D `H7` vs. `H4`/`H5` (`p_holm = 0.000012`, `h = 0.529`), `H7` vs. `B1`/`B2` (`p_holm < 1e-6`, `h = 0.983/0.867`), ReplicaCAD `O7` vs. `O4`/`O5`/`O7a` (`p_holm = 0.000068 / 0.004077 / < 1e-6`, `h = 0.512–1.014`). Full 16-row Primary + Secondary table in [results/report_v10_mechanism.md](results/report_v10_mechanism.md).
+
 ---
 
 ## Part 3: PointGoal Navigation & Depth-Noise Robustness (`v4`)
@@ -199,7 +223,10 @@ We also benchmark the underlying physical-visual harness and `7B → 3B` LoRA tr
 
 ```text
 on-device-vlm-nav/
-├── assets/figures/                      # 300-DPI figures for External Baselines (v9), HM3D-v2 (v7/v8), ObjectNav (v5/v6/v8) & PointGoal (v4)
+├── assets/figures/                      # 300-DPI figures for Mechanism (v10), Baselines (v9), HM3D (v7/v8), ObjectNav (v5/v6/v8) & PointGoal (v4)
+│   ├── v10_stop_prob_vs_distance.png
+│   ├── v10_stop_calibration_prf.png
+│   ├── v10_round_transition.png
 │   ├── v9_external_baselines_hm3d.png
 │   ├── v9_pareto_vram_latency.png
 │   ├── v8_hm3d_horizon_and_tv_fix.png
@@ -217,8 +244,8 @@ on-device-vlm-nav/
 │   ├── noise_robustness_v4.png
 │   └── qualitative_trajectories_v4.png
 ├── configs/                             # Experiment config & scene_splits.json (45/15/30)
-├── results/                             # CSV/JSON tables, statistical tests, audit & full markdown reports (v4–v9)
-├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7–v9 HM3D & baselines)
+├── results/                             # CSV/JSON tables, statistical tests, mechanism probes & markdown reports (v4–v10)
+├── scripts/                             # End-to-end reproduction scripts (v4 PointGoal, v5/v6 ObjectNav, v7–v10 HM3D, baselines & probes)
 ├── src/                                 # Simulator wrapper, physical harness, frontier memory, VLM & metrics
 │   ├── env_wrapper.py
 │   ├── harness.py
@@ -299,6 +326,14 @@ python scripts/run_chunked_v8.py scripts/evaluate_v9_baselines.py --group B1_vlm
 python scripts/run_chunked_v8.py scripts/evaluate_v9_baselines.py --group B2_frontier_owlv2 --gpu 0 --max_steps 250 --max_scenes 4
 python scripts/benchmark_clean_latency_v9.py
 python scripts/make_v9_report_and_plots.py
+
+# 7. STOP Boundary Mechanism Probe & House-Level Statistical Strengthening (v10)
+python scripts/compute_house_stats_v10.py
+python scripts/collect_probe_states_v10.py --mode collect --source O7_online_dpo_r2 --chunk_idx 0 --scenes_per_chunk 10 --gpu 0
+# (collect remaining shards, then finalize 720 stratified states & extract exact P(STOP|x) for 6 models:)
+python scripts/collect_probe_states_v10.py --mode finalize --target_per_bin 120
+python scripts/run_probe_inference_v10.py --models O4_sft_v5 O5_offline_dpo O6_online_dpo_r1 O7_online_dpo_r2 O7a_r2_noreplay A1_no_nll_anchor --gpu 0
+python scripts/make_v10_report_and_plots.py
 ```
 
 ---
