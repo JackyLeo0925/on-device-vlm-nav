@@ -1,0 +1,10 @@
+Family,Subset,Comparison,N_Episodes,N_Houses,A_SR_pct,B_SR_pct,Delta_SR_pp,Delta_SR_House_Cluster_CI95,Delta_SPL_pp,Delta_SPL_House_Cluster_CI95,Cohens_h,McNemar_n10_n01,McNemar_p_raw,McNemar_p_holm,House_Win_Tie_Loss,Wilcoxon_p_raw,Wilcoxon_p_holm,Significant_Holm_005
+Primary_External_120,Overall (120),H7 vs VLFM (ICRA'24),120,35,48.33,22.5,25.83,"[13.76, 37.29]",2.18,"[-5.54, 9.50]",0.549,42/11,2.248e-05,2.248e-05,21/8/6,6.678e-04,6.678e-04,True
+Primary_External_120,Overall (120),H7 vs VLMnav-7B,120,35,48.33,7.5,40.83,"[31.58, 50.37]",15.33,"[11.24, 19.64]",0.9826,51/2,3.180e-13,1.590e-12,26/9/0,2.980e-08,1.490e-07,True
+Primary_External_120,Overall (120),H7 vs Frontier-OWLv2,120,35,48.33,10.83,37.5,"[27.19, 47.24]",11.66,"[6.02, 16.71]",0.8667,48/3,1.967e-11,7.870e-11,25/9/1,5.960e-08,2.384e-07,True
+Primary_External_120,Overall (120),H7 vs H4 (SFT),120,35,48.33,23.33,25.0,"[16.67, 33.87]",7.51,"[3.42, 11.76]",0.5292,36/6,2.829e-06,8.487e-06,18/17/0,7.629e-06,1.717e-05,True
+Primary_External_120,Overall (120),H7 vs H5 (Offline DPO),120,35,48.33,23.33,25.0,"[15.60, 34.43]",8.61,"[4.37, 12.99]",0.5292,36/6,2.829e-06,8.487e-06,19/15/1,5.722e-06,1.717e-05,True
+Subgroup_VLFM_120,In-Taxonomy (4),H7 vs VLFM (ICRA'24),80,35,48.75,27.5,21.25,"[6.49, 35.80]",-2.21,"[-11.29, 6.57]",0.4418,26/9,5.988e-03,1.198e-02,15/14/6,2.633e-02,3.125e-02,True
+Subgroup_VLFM_120,Open-Vocab (2),H7 vs VLFM (ICRA'24),40,28,47.5,12.5,35.0,"[20.00, 50.00]",10.97,"[0.95, 19.69]",0.798,16/2,1.312e-03,5.249e-03,14/13/1,4.272e-03,1.282e-02,True
+Subgroup_VLFM_120,Same-Floor,H7 vs VLFM (ICRA'24),95,32,49.47,27.37,22.11,"[7.86, 36.46]",-0.66,"[-9.73, 8.57]",0.4592,31/10,1.450e-03,5.249e-03,18/7/7,1.296e-03,5.185e-03,True
+Subgroup_VLFM_120,Cross-Floor,H7 vs VLFM (ICRA'24),25,15,44.0,4.0,40.0,"[19.05, 59.26]",13.01,"[2.80, 23.28]",1.0478,11/1,6.348e-03,1.198e-02,7/8/0,1.562e-02,3.125e-02,True

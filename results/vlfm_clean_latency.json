@@ -1,0 +1,15 @@
+{
+  "method": "VLFM_icra24",
+  "models": [
+    "Salesforce/blip2-itm-vit-g (fp16)",
+    "IDEA-Research/grounding-dino-base",
+    "MobileSAM (vit_t)"
+  ],
+  "load_time_s": 20.53,
+  "warmup_steps": 5,
+  "timed_steps": 20,
+  "mean_step_s": 0.2199,
+  "std_step_s": 0.0228,
+  "fps": 4.55,
+  "peak_vram_gb": 4.22
+}
