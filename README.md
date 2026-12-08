@@ -245,8 +245,9 @@ python scripts/make_v12_part_a_stats_and_plots.py
 # 4. v12 Part B: Isolated VLFM Reproduction (in dedicated `vlfm` conda env) & Pareto Report
 # conda activate vlfm
 python scripts/setup_vlfm_weights.py
-python scripts/evaluate_vlfm_v12.py --mode benchmark --gpu 0
-python scripts/evaluate_vlfm_v12.py --mode eval --gpu 0
+python scripts/evaluate_vlfm_v12.py --smoke 3 --gpu 0
+python scripts/evaluate_vlfm_v12.py --latency_bench --gpu 0
+python scripts/run_chunked_v8.py scripts/evaluate_vlfm_v12.py --gpu 0 --max_steps 250 --max_scenes 1
 # conda activate nav
 python scripts/make_v12_part_b_vlfm_and_report.py
 ```

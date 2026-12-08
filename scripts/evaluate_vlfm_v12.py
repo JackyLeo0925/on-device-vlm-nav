@@ -1,4 +1,4 @@
-﻿"""v12 Part B: Faithful VLFM (ICRA 2024) external SOTA evaluation in isolated 'vlfm' conda env.
+"""v12 Part B: Faithful VLFM (ICRA 2024) external SOTA evaluation in isolated 'vlfm' conda env.
 Uses official VLFM ObstacleMap, ValueMap, ObjectPointCloudMap, AcyclicEnforcer + BLIP-2 ITM + GroundingDINO + MobileSAM.
 Strictly zero-oracle navigation (2D A* on depth-built ObstacleMap) under identical HM3D-v2 protocol:
   - max_steps=250, 'TV' prompt for tv_monitor, strict official Habitat Viewpoint (DTG <= 0.35m, zero fallback).
