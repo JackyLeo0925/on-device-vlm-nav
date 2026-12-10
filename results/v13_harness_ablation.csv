@@ -1,0 +1,5 @@
+Arm,N,Auto_SR_035_pct,Auto_SPL_035_pct,Auto_SR_010_pct,Auto_SPL_010_pct,Oracle_SR_pct,Soft_SPL_pct,PremStop_pct,Collisions_per_ep,Steps_per_ep
+O7_Full (v6),60,70.0,45.77,25.0,15.99,78.33,50.3,11.67,11.28,32.8
+O7_wo_frontier,60,70.0,45.57,35.0,20.25,78.33,46.24,3.33,14.47,37.97
+O7_wo_antiloop,60,71.67,46.34,26.67,16.34,80.0,50.03,10.0,10.58,33.2
+O7_wo_both,60,70.0,45.67,33.33,20.04,78.33,46.43,3.33,14.12,37.53
