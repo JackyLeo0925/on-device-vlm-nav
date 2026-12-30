@@ -1,4 +1,4 @@
-﻿# Failure-Distribution-Aware Online Preference Optimization for Calibrated Stopping in Compact / Single-GPU (7 GB) VLM ObjectNav
+# Failure-Distribution-Aware Online Preference Optimization for Calibrated Stopping in Compact / Single-GPU (7 GB) VLM ObjectNav
 
 ![Python](https://img.shields.io/badge/Python-3.9-blue.svg)
 ![PyTorch](https://img.shields.io/badge/PyTorch-bf16%20%2B%20PEFT-ee4c2c.svg)
@@ -7,6 +7,29 @@
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
 A closed-loop indoor visual navigation framework in **Habitat-Sim** built around a **sensor-grounded discrete-action VLM agent** (`Qwen2.5-VL-3B`, `7.08 GB` single-GPU VRAM) under a **Privileged-Training, Sensor-Only-Deployment** paradigm. During training, simulator navmesh counterfactuals (`ShortestPathFollower`) mine closed-loop failure preference pairs; at deployment, the merged 3B policy operates strictly from first-person RGB-D and ego-odometry (`LocalObstacleMemory` + `0.5m` `FrontierMemory`) with **zero goal coordinates, zero map priors, and zero oracle arrival cues**.
+
+> **Core Finding — Bidirectional Stopping Collapse**: Standard online DPO without distribution-aware safeguards suffers two symmetric failure modes on discrete-action stopping: (1) **Over-Stopping Collapse** without Cumulative Failure Replay (`6.00%` Auto SR, `93.33%` premature stop across 5 seeds), and (2) **Under-Stopping Drift** without **Chosen-Action NLL regularization** (`59.33%` Auto SR despite `84.67%` Oracle SR, because pure DPO suppresses both chosen and rejected action likelihoods). Combining **Cumulative Failure Replay** + **Chosen-Action NLL regularization** calibrates the `STOP` decision boundary and transfers strictly zero-shot to real 3D-scanned HM3D-v2 homes.
+
+---
+
+## Method Overview
+
+```mermaid
+flowchart LR
+    subgraph Train["Privileged Training (ReplicaCAD, Closed-Loop)"]
+        A["Rollout Policy (Qwen2.5-VL-3B)"] --> B["Navmesh Counterfactuals (ShortestPathFollower)"]
+        B --> C["Failure Mining (FP_STOP / FN_STOP / COLL)"]
+        C --> D["Cumulative Failure Replay (R1 FP Anchors + R2)"]
+        D --> E["Online Step-DPO + Chosen-Action NLL (λ=0.10)"]
+        E --> A
+    end
+    subgraph Deploy["Sensor-Only Deployment (Zero-Shot HM3D-v2, 7.08 GB VRAM)"]
+        F["1st-Person RGB-D + Ego-Odometry"] --> G["LocalObstacleMemory + 0.5m FrontierMemory"]
+        G --> H["Merged 3B Policy (6.49 FPS, Zero Map Priors)"]
+        H --> I["Calibrated Discrete Action (FWD / TURN / STOP)"]
+    end
+    E -.->|"Merge LoRA Weights"| H
+```
 
 ---
 
@@ -18,8 +41,6 @@ A closed-loop indoor visual navigation framework in **Habitat-Sim** built around
 | **Stratified HM3D-v2 500-Episode Validation Subset** (**all 36 val houses**, `max_steps=250`, dual-threshold `0.10m` / `0.35m`) | **`45.60%`** SR @ `0.35m` (36-house CI **`[40.43, 50.69]`**), **`14.80%`** SR @ `0.10m` (Habitat-Lab default `VIEW_POINTS`), **`48.80%`** Open-Vocab (`bed`/`toilet`) | vs. SFT `H4` (`26.20%` @ `0.35m`, **30W/4T/2L**, `p_holm = 6.05e-14`; `5.20%` @ `0.10m`, `p = 2.77e-7`); vs. Offline DPO `H5` (`21.00%` @ `0.35m`, **34W/1T/1L**, `p_holm = 3.73e-22`; `5.40%` @ `0.10m`, `p = 1.43e-7`) | **`6.49 FPS`** (`0.154 s/step`, single RTX 4090) |
 | **HM3D-v2 5-Seed Cross-Dataset Generalization** (`N=120`, `35` houses, **5 Seeds**) | **`47.83 ± 3.15%`** SR @ `0.35m`, **`15.67 ± 1.09%`** SR @ `0.10m`, **`50.50 ± 6.94%`** Open-Vocab, **`49.60 ± 3.58%`** Cross-Floor | Low cross-seed variance across all 5 seeds (`{42, 123, 2026, 7, 999}`) with zero HM3D fine-tuning | Single-GPU merged 3B (`7.08 GB`) |
 | **HM3D-v2 External Baselines Head-to-Head** (`N=120`, `35` houses, unified `250`-step protocol) | **`48.33%`** SR @ `0.35m` (`15.83%` @ `0.10m`), `18.75%` SPL | vs. **`VLFM*`** (`22.50%` @ `0.35m`, `p_holm = 2.25e-5`; `7.50%` @ `0.10m`, `p = 0.0525`; `1.43×` faster); vs. `Frontier-OWLv2` (`10.83%`); vs. `VLMnav-7B` (`7.50%`, `15.57 GB`) | Clear Auto SR lead & faster inference vs. `VLFM*` (comparable SPL; trails `VLFM*` on Soft-SPL) |
-
-- **Core Finding — Bidirectional Stopping Collapse**: Standard online DPO without distribution-aware safeguards suffers two symmetric failure modes on discrete-action stopping: (1) **Over-Stopping Collapse** without Cumulative Failure Replay (`6.00%` Auto SR, `93.33%` premature stop across 5 seeds), and (2) **Under-Stopping Drift** without **Chosen-Action NLL regularization** (`59.33%` Auto SR despite `84.67%` Oracle SR, because pure DPO suppresses both chosen and rejected action likelihoods). Combining **Cumulative Failure Replay** + **Chosen-Action NLL regularization** calibrates the `STOP` decision boundary and transfers strictly zero-shot to real 3D-scanned HM3D-v2 homes.
 
 ---
 
@@ -101,7 +122,9 @@ Probing exact next-token `P(STOP | x)` across 720 fixed states stratified into 6
 | `O7_wo_both` (w/o Frontier & Anti-loop) | 70.00 | 45.67 | 33.33 | 78.33 | **3.33** | 14.12 |
 
 - Disabling `FrontierMemory`, `OdomAntiLoop`, or **both** at inference time leaves Auto SR completely intact (`70.00%–71.67%`), confirming that navigation and calibrated stopping are genuinely internalized in the 3B policy weights rather than driven by hand-engineered exploration heuristics (`FrontierMemory` primarily lowers mean collisions from `14.12–14.47` to `11.28/ep`).
-﻿
+
+![ObjectNav Qualitative Rollouts](assets/figures/objectnav_qualitative_v5.png)
+
 ---
 
 ## Part 2: Zero-Shot Real-World HM3D-v2 Scaling (Stratified 500-Episode Subset / 36 Houses), 5-Seed Generalization & External Baselines (`v9` + `v12` + `v13`)
@@ -165,6 +188,7 @@ We also validate the underlying physical-visual harness and `7B → 3B` distilla
 | Noisy Depth (`σ = 0.05m` + 10% drop) | `G4_3B_harness_lora` | **78.3** | 52.9 | 78.3 | **1.10** | 0.0 |
 
 ![Depth Noise Robustness](assets/figures/noise_robustness_v4.png)
+![Qualitative PointGoal Trajectories](assets/figures/qualitative_trajectories_v4.png)
 
 ---
 
